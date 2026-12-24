@@ -1,0 +1,106 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --cf-navy: #0B1220;
+  --cf-blue: #155DFB;
+  --cf-cyan: #06B6D4;
+  --cf-emerald: #10B981;
+  --cf-bg: #F8FAFC;
+  --cf-surface: #FFFFFF;
+  --cf-border: #E2E8F0;
+  --cf-text: #0F172A;
+  --cf-muted: #64748B;
+}
+
+.dark {
+  --cf-bg: #070C16;
+  --cf-surface: #0F172A;
+  --cf-border: #1E293B;
+  --cf-text: #F1F5F9;
+  --cf-muted: #94A3B8;
+}
+
+@theme inline {
+  --font-sans: var(--font-ibm-arabic), var(--font-inter), system-ui, -apple-system, sans-serif;
+  --font-latin: var(--font-inter), system-ui, -apple-system, sans-serif;
+  --color-navy: #0B1220;
+  --color-electric: #155DFB;
+  --color-cyan-brand: #06B6D4;
+  --color-emerald-brand: #10B981;
+}
+
+html,
+body {
+  background-color: var(--cf-bg);
+  color: var(--cf-text);
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+html[lang="fr"],
+html[lang="en"] {
+  font-family: var(--font-inter), system-ui, -apple-system, sans-serif;
+}
+
+html[lang="ar"] {
+  font-family: var(--font-ibm-arabic), var(--font-inter), system-ui, -apple-system, sans-serif;
+}
+
+.cf-surface {
+  background-color: var(--cf-surface);
+  border-color: var(--cf-border);
+}
+
+.cf-subtle-grid {
+  background-image:
+    linear-gradient(to right, rgba(21, 93, 251, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(21, 93, 251, 0.05) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+.dark .cf-subtle-grid {
+  background-image:
+    linear-gradient(to right, rgba(56, 189, 248, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(56, 189, 248, 0.06) 1px, transparent 1px);
+}
+
+/* Custom sleek scrollbars */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(100, 116, 139, 0.3);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(100, 116, 139, 0.5);
+}
+
+/* Print / PDF watermark & clean report styling */
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+    color: #0f172a !important;
+  }
+  .print-watermark::after {
+    content: "CLIENTFLOW AI — DEMO DATA (NOVA TELECOM)";
+    position: fixed;
+    top: 45%;
+    left: 12%;
+    font-size: 28px;
+    font-weight: 800;
+    color: rgba(15, 23, 42, 0.08);
+    transform: rotate(-28deg);
+    pointer-events: none;
+    z-index: 9999;
+  }
+}

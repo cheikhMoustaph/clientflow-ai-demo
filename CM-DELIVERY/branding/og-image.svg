@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" fill="none">
+  <defs>
+    <linearGradient id="bg-g" x1="0" y1="0" x2="1200" y2="630" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0B1220" />
+      <stop offset="60%" stop-color="#0F1B33" />
+      <stop offset="100%" stop-color="#091326" />
+    </linearGradient>
+    <linearGradient id="accent-g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#155DFB" />
+      <stop offset="100%" stop-color="#06B6D4" />
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#bg-g)" />
+  <circle cx="1050" cy="120" r="260" fill="#155DFB" fill-opacity="0.12" />
+  <circle cx="180" cy="540" r="220" fill="#06B6D4" fill-opacity="0.09" />
+  <rect x="76" y="76" width="84" height="84" rx="22" fill="#111C31" stroke="#1E3A8A" stroke-width="2" />
+  <path d="M132 103C128 99.5 123 98 118 98C106.5 98 97 107 97 118C97 129 106.5 138 118 138C123 138 128 136.5 132 133" stroke="url(#accent-g)" stroke-width="7.5" stroke-linecap="round" />
+  <path d="M115 118H139M139 118L131.5 110.5M139 118L131.5 125.5" stroke="#10B981" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" />
+  <circle cx="141" cy="99" r="5" fill="#06B6D4" />
+  <text x="186" y="128" fill="#FFFFFF" font-family="Inter, system-ui, sans-serif" font-size="48" font-weight="800">ClientFlow AI</text>
+  <text x="186" y="158" fill="#38BDF8" font-family="Inter, system-ui, sans-serif" font-size="20" font-weight="600" letter-spacing="2">ENTERPRISE CUSTOMER OPERATIONS &amp; INTELLIGENCE</text>
+  <text x="76" y="305" fill="#FFFFFF" font-family="IBM Plex Sans Arabic, system-ui, sans-serif" font-size="60" font-weight="700">كل طلب في مكانه، وكل عميل تحت المتابعة.</text>
+  <text x="76" y="378" fill="#94A3B8" font-family="IBM Plex Sans Arabic, system-ui, sans-serif" font-size="28">منصة ذكية لإدارة طلبات العملاء والشكاوى وفرق الدعم والـ SLA وتحليل الأداء</text>
+  <rect x="76" y="458" width="180" height="48" rx="12" fill="#155DFB" />
+  <text x="166" y="489" fill="#FFFFFF" font-family="Inter, system-ui, sans-serif" font-size="18" font-weight="700" text-anchor="middle">NOVA TELECOM</text>
+  <rect x="276" y="458" width="170" height="48" rx="12" fill="#111C31" stroke="#334155" stroke-width="1.5" />
+  <text x="361" y="489" fill="#E2E8F0" font-family="Inter, system-ui, sans-serif" font-size="18" font-weight="600" text-anchor="middle">1,500+ Tickets</text>
+  <rect x="466" y="458" width="160" height="48" rx="12" fill="#111C31" stroke="#334155" stroke-width="1.5" />
+  <text x="546" y="489" fill="#10B981" font-family="Inter, system-ui, sans-serif" font-size="18" font-weight="600" text-anchor="middle">Flow AI · SLA</text>
+  <text x="1124" y="576" fill="#64748B" font-family="Inter, system-ui, sans-serif" font-size="18" text-anchor="end">Designed &amp; Developed by Cheikh Moustaph</text>
+</svg>
