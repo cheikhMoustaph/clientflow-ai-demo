@@ -1,0 +1,21 @@
+# 09 — Deployment Record
+
+- **Platform**: Vercel
+- **Project**: `cheikh-project/clientflow-ai-demo` (created independently; no existing projects or domains modified)
+- **Production URL**: https://clientflow-ai-demo.vercel.app
+- **Deployment URL**: https://clientflow-ai-demo-s3ho1steq-cheikh-project.vercel.app
+- **Deployment ID**: `dpl_4jLtnHu4mjXfEvV8iC3fS4k9Ap3U`
+- **Inspector**: https://vercel.com/cheikh-project/clientflow-ai-demo/4jLtnHu4mjXfEvV8iC3fS4k9Ap3U
+- **Git Branch & Commit**: `main` @ `5cd4228`
+- **Build Engine**: Next.js 16.2.12 (Turbopack on Vercel Linux) — 14/14 routes prerendered cleanly.
+- **Public Routes**:
+  - `/` — Landing Page
+  - `/features` — Features
+  - `/solutions` — Solutions
+  - `/how-it-works` — How It Works
+  - `/contact` — Commercial Contact
+  - `/demo` — Interactive Guided Demo Center
+  - `/customer` — Customer Self-Service Portal
+  - `/agent` — Support Agent Workspace
+  - `/supervisor` — Supervisor Dashboard
+  - `/admin` — Executive Administration Console
