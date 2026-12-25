@@ -20,7 +20,7 @@ import {
   StatusBadge,
 } from '@/components/ui/primitives';
 import { computeAgentPerformance, computeKpis } from '@/lib/analytics';
-import { COMMON_UI, DEPT_LABELS, PRIORITY_LABELS, t } from '@/lib/i18n';
+import { AGENT_STATUS_LABELS, COMMON_UI, DEPT_LABELS, PRIORITY_LABELS, t } from '@/lib/i18n';
 import { useClientFlow } from '@/lib/store';
 import type { Ticket, TicketPriority } from '@/lib/types';
 
@@ -40,10 +40,17 @@ export default function SupervisorDashboardPage() {
   const kpis = useMemo(() => computeKpis(state.tickets, state), [state]);
   const agentStats = useMemo(() => computeAgentPerformance(state.tickets, state), [state]);
 
-  const escalatedTickets = useMemo(
-    () => state.tickets.filter((tk) => tk.status === 'escalated').slice(0, 20),
+  const PRIORITY_RANK: Record<TicketPriority, number> = { critical: 0, high: 1, medium: 2, low: 3 };
+
+  const allEscalatedTickets = useMemo(
+    () =>
+      state.tickets
+        .filter((tk) => tk.status === 'escalated')
+        .sort((a, b) => PRIORITY_RANK[a.priority] - PRIORITY_RANK[b.priority]),
     [state.tickets]
   );
+
+  const escalatedTickets = useMemo(() => allEscalatedTickets.slice(0, 20), [allEscalatedTickets]);
 
   const highRiskTickets = useMemo(
     () =>
@@ -84,7 +91,11 @@ export default function SupervisorDashboardPage() {
           <Card className="p-4 lg:col-span-6">
             <div className="mb-3 flex items-center justify-between">
               <h2 className="text-sm font-bold text-slate-900 dark:text-white">
-                {state.lang === 'ar' ? 'قائمة التذاكر المصعّدة' : 'Escalated Queue'} ({escalatedTickets.length})
+                {state.lang === 'ar'
+                  ? `قائمة التذاكر المصعّدة (${escalatedTickets.length} من ${allEscalatedTickets.length})`
+                  : state.lang === 'fr'
+                    ? `Escalades (${escalatedTickets.length} sur ${allEscalatedTickets.length})`
+                    : `Escalated Queue (${escalatedTickets.length} of ${allEscalatedTickets.length})`}
               </h2>
               <span className="rounded-full bg-rose-50 px-2.5 py-0.5 text-[11px] font-bold text-rose-700 dark:bg-rose-500/15 dark:text-rose-300">
                 {state.lang === 'ar' ? 'يتطلب قرار المشرف' : 'Action Required'}
@@ -209,7 +220,7 @@ export default function SupervisorDashboardPage() {
                               : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300'
                         }`}
                       >
-                        {row.agent.status}
+                        {AGENT_STATUS_LABELS[row.agent.status][state.lang]}
                       </span>
                     </td>
                     <td className="py-2.5 tabular-nums">{row.active}</td>

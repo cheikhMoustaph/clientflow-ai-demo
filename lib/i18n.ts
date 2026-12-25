@@ -70,6 +70,49 @@ export const SENTIMENT_LABELS: Record<Sentiment, LocalizedText> = {
   positive: { ar: 'إيجابي', fr: 'Positif', en: 'Positive' },
 };
 
+export const INVOICE_STATUS_LABELS: Record<'paid' | 'pending' | 'overdue', LocalizedText> = {
+  paid: { ar: 'مدفوعة', fr: 'Payée', en: 'Paid' },
+  pending: { ar: 'قيد الانتظار', fr: 'En attente', en: 'Pending' },
+  overdue: { ar: 'متأخرة', fr: 'En retard', en: 'Overdue' },
+};
+
+export const SUBSCRIPTION_STATUS_LABELS: Record<'active' | 'degraded' | 'suspended', LocalizedText> = {
+  active: { ar: 'نشط', fr: 'Actif', en: 'Active' },
+  degraded: { ar: 'خدمة متأثرة', fr: 'Dégradé', en: 'Degraded' },
+  suspended: { ar: 'موقوف', fr: 'Suspendu', en: 'Suspended' },
+};
+
+export const AGENT_STATUS_LABELS: Record<'online' | 'busy' | 'away' | 'offline', LocalizedText> = {
+  online: { ar: 'متاح', fr: 'En ligne', en: 'Online' },
+  busy: { ar: 'مشغول', fr: 'Occupé', en: 'Busy' },
+  away: { ar: 'غير متاح مؤقتاً', fr: 'Absent', en: 'Away' },
+  offline: { ar: 'غير متصل', fr: 'Hors ligne', en: 'Offline' },
+};
+
+export const INCIDENT_STATUS_LABELS: Record<'investigating' | 'identified' | 'monitoring' | 'resolved', LocalizedText> = {
+  investigating: { ar: 'قيد التحقيق', fr: 'En investigation', en: 'Investigating' },
+  identified: { ar: 'تم تحديد السبب', fr: 'Identifié', en: 'Identified' },
+  monitoring: { ar: 'تحت المراقبة', fr: 'Surveillance', en: 'Monitoring' },
+  resolved: { ar: 'تم الحل', fr: 'Résolu', en: 'Resolved' },
+};
+
+export const AUDIT_ACTION_LABELS: Record<string, LocalizedText> = {
+  CREATE_TICKET: { ar: 'إنشاء تذكرة', fr: 'Création ticket', en: 'Create Ticket' },
+  AI_CLASSIFY: { ar: 'تصنيف Flow AI', fr: 'Classification Flow AI', en: 'Flow AI Classify' },
+  AI_APPROVE: { ar: 'اعتماد اقتراح AI', fr: 'Approbation IA', en: 'Approve AI Suggestion' },
+  AI_EDIT: { ar: 'تعديل اقتراح AI', fr: 'Édition IA', en: 'Edit AI Suggestion' },
+  AI_REJECT: { ar: 'رفض اقتراح AI', fr: 'Rejet IA', en: 'Reject AI Suggestion' },
+  APPROVE_AI_REPLY: { ar: 'إرسال رد معتمد من AI', fr: 'Envoi réponse IA', en: 'Send AI-Approved Reply' },
+  ADD_MESSAGE: { ar: 'إضافة رسالة', fr: 'Ajout message', en: 'Add Message' },
+  LINK_INCIDENT: { ar: 'ربط بحادثة شبكة', fr: 'Liaison incident', en: 'Link Incident' },
+  ESCALATE_TICKET: { ar: 'تصعيد التذكرة', fr: 'Escalade ticket', en: 'Escalate Ticket' },
+  REASSIGN_TICKET: { ar: 'إعادة إسناد', fr: 'Réassignation', en: 'Reassign Ticket' },
+  CHANGE_PRIORITY: { ar: 'تغيير الأولوية', fr: 'Changement priorité', en: 'Change Priority' },
+  SUBMIT_CSAT: { ar: 'إرسال تقييم الرضا', fr: 'Envoi CSAT', en: 'Submit CSAT' },
+  REOPEN_TICKET: { ar: 'إعادة فتح التذكرة', fr: 'Réouverture ticket', en: 'Reopen Ticket' },
+  ADVANCE_SIMULATED_TIME: { ar: 'تقديم الوقت المحاكى', fr: 'Avance heure simulée', en: 'Advance Simulated Time' },
+};
+
 export const SERVICE_LABELS: Record<ServiceType, LocalizedText> = {
   mobile: { ar: 'باقات الهاتف المحمول', fr: 'Forfaits Mobile', en: 'Mobile Subscriptions' },
   fiber: { ar: 'الألياف البصرية المنزلية', fr: 'Fibre Optique', en: 'Fiber Internet' },

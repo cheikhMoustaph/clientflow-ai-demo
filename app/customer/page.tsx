@@ -24,7 +24,10 @@ import {
   CITY_LABELS,
   COMMON_UI,
   DEPT_LABELS,
+  INCIDENT_STATUS_LABELS,
+  INVOICE_STATUS_LABELS,
   SERVICE_LABELS,
+  SUBSCRIPTION_STATUS_LABELS,
   formatDateTime,
   formatMru,
   t,
@@ -129,15 +132,30 @@ export default function CustomerPortalPage() {
   };
 
   const tabs = [
-    { id: 'overview' as const, label: state.lang === 'ar' ? 'نظرة عامة' : 'Overview' },
-    { id: 'tickets' as const, label: `${state.lang === 'ar' ? 'تذاكري' : 'My Tickets'} (${myTickets.length})` },
-    { id: 'kb' as const, label: state.lang === 'ar' ? 'قاعدة المعرفة' : 'Knowledge Base' },
-    { id: 'status' as const, label: state.lang === 'ar' ? 'حالة الخدمة' : 'Service Status' },
+    { id: 'overview' as const, label: state.lang === 'ar' ? 'نظرة عامة' : state.lang === 'fr' ? 'Aperçu' : 'Overview' },
+    {
+      id: 'tickets' as const,
+      label: `${state.lang === 'ar' ? 'تذاكري' : state.lang === 'fr' ? 'Mes tickets' : 'My Tickets'} (${myTickets.length})`,
+    },
+    {
+      id: 'kb' as const,
+      label: state.lang === 'ar' ? 'قاعدة المعرفة' : state.lang === 'fr' ? 'Base de connaissances' : 'Knowledge Base',
+    },
+    {
+      id: 'status' as const,
+      label: state.lang === 'ar' ? 'حالة الخدمة' : state.lang === 'fr' ? 'État du service' : 'Service Status',
+    },
   ];
 
   return (
     <PortalShell
-      title={state.lang === 'ar' ? `مرحباً، ${customer.name}` : `Welcome, ${customer.name}`}
+      title={
+        state.lang === 'ar'
+          ? `مرحباً، ${customer.name}`
+          : state.lang === 'fr'
+            ? `Bienvenue, ${customer.name}`
+            : `Welcome, ${customer.name}`
+      }
       subtitle={`${customer.accountCode} · ${CITY_LABELS[customer.city][state.lang]} — ${customer.neighborhood}`}
     >
       {justCreated && (
@@ -181,7 +199,13 @@ export default function CustomerPortalPage() {
           className="inline-flex items-center gap-2 rounded-xl bg-[#155DFB] px-4 py-2.5 text-xs font-bold text-white shadow-sm hover:bg-blue-700"
         >
           <Plus className="h-4 w-4" />
-          <span>{state.lang === 'ar' ? 'إنشاء طلب / شكوى جديدة' : 'New Support Request'}</span>
+          <span>
+            {state.lang === 'ar'
+              ? 'إنشاء طلب / شكوى جديدة'
+              : state.lang === 'fr'
+                ? 'Nouvelle demande'
+                : 'New Support Request'}
+          </span>
         </button>
       </div>
 
@@ -190,33 +214,37 @@ export default function CustomerPortalPage() {
         <div className="space-y-5">
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <KpiCard
-              label={state.lang === 'ar' ? 'الاشتراكات النشطة' : 'Active Subscriptions'}
+              label={state.lang === 'ar' ? 'الاشتراكات النشطة' : state.lang === 'fr' ? 'Abonnements actifs' : 'Active Subscriptions'}
               value={customer.subscriptions.length}
               icon={<Wifi className="h-4 w-4" />}
               tone="blue"
             />
             <KpiCard
-              label={state.lang === 'ar' ? 'التذاكر المفتوحة' : 'Open Tickets'}
+              label={state.lang === 'ar' ? 'التذاكر المفتوحة' : state.lang === 'fr' ? 'Tickets ouverts' : 'Open Tickets'}
               value={myTickets.filter((tk) => tk.status !== 'resolved' && tk.status !== 'closed').length}
               icon={<MessageSquare className="h-4 w-4" />}
               tone="cyan"
             />
             <KpiCard
-              label={state.lang === 'ar' ? 'الفواتير المستحقة (افتراضية)' : 'Outstanding Invoices'}
+              label={state.lang === 'ar' ? 'الفواتير المستحقة (افتراضية)' : state.lang === 'fr' ? 'Factures en attente' : 'Outstanding Invoices'}
               value={formatMru(outstandingAmount, state.lang)}
               icon={<CreditCard className="h-4 w-4" />}
               tone={outstandingAmount > 0 ? 'amber' : 'emerald'}
             />
             <KpiCard
-              label={state.lang === 'ar' ? 'حالة الشبكة بالمدينة' : 'City Network Status'}
+              label={state.lang === 'ar' ? 'حالة الشبكة بالمدينة' : state.lang === 'fr' ? 'État du réseau' : 'City Network Status'}
               value={
                 state.incidents.some((i) => i.city === customer.city && i.status !== 'resolved')
                   ? state.lang === 'ar'
                     ? 'متابعة'
-                    : 'Advisory'
+                    : state.lang === 'fr'
+                      ? 'Suivi'
+                      : 'Advisory'
                   : state.lang === 'ar'
                     ? 'مستقرة'
-                    : 'Normal'
+                    : state.lang === 'fr'
+                      ? 'Stable'
+                      : 'Normal'
               }
               icon={<AlertCircle className="h-4 w-4" />}
               tone="amber"
@@ -226,7 +254,7 @@ export default function CustomerPortalPage() {
           <div className="grid gap-5 lg:grid-cols-2">
             <Card className="p-5">
               <h2 className="mb-3 text-sm font-bold text-slate-900 dark:text-white">
-                {state.lang === 'ar' ? 'الاشتراكات والخدمات' : 'Active Services'}
+                {state.lang === 'ar' ? 'الاشتراكات والخدمات' : state.lang === 'fr' ? 'Services actifs' : 'Active Services'}
               </h2>
               <div className="space-y-3">
                 {customer.subscriptions.map((sub) => (
@@ -238,7 +266,7 @@ export default function CustomerPortalPage() {
                       <p className="text-sm font-bold text-slate-900 dark:text-white">
                         {t(sub.planName, state.lang)}
                       </p>
-                      <p className="mt-0.5 font-mono text-[11px] text-slate-500">
+                      <p className="mt-0.5 font-mono text-[11px] text-slate-500" dir="ltr">
                         {sub.msisdnOrCircuit} · {SERVICE_LABELS[sub.serviceType][state.lang]}
                       </p>
                     </div>
@@ -250,7 +278,7 @@ export default function CustomerPortalPage() {
                             : 'bg-amber-50 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300'
                         }`}
                       >
-                        {sub.status}
+                        {SUBSCRIPTION_STATUS_LABELS[sub.status][state.lang]}
                       </span>
                       <p className="mt-1 text-xs font-semibold text-slate-700 dark:text-slate-300">
                         {formatMru(sub.monthlyFeeMru, state.lang)}
@@ -263,23 +291,23 @@ export default function CustomerPortalPage() {
 
             <Card className="p-5">
               <h2 className="mb-3 text-sm font-bold text-slate-900 dark:text-white">
-                {state.lang === 'ar' ? 'الفواتير الافتراضية' : 'Fictional Invoices'}
+                {state.lang === 'ar' ? 'الفواتير الافتراضية' : state.lang === 'fr' ? 'Factures fictives' : 'Fictional Invoices'}
               </h2>
               <div className="overflow-x-auto">
                 <table className="w-full text-start text-xs">
                   <thead>
                     <tr className="border-b border-slate-200 text-slate-500 dark:border-slate-800">
                       <th className="py-2 text-start font-semibold">#</th>
-                      <th className="py-2 text-start font-semibold">{state.lang === 'ar' ? 'الشهر' : 'Month'}</th>
-                      <th className="py-2 text-start font-semibold">{state.lang === 'ar' ? 'المبلغ' : 'Amount'}</th>
-                      <th className="py-2 text-start font-semibold">{state.lang === 'ar' ? 'الحالة' : 'Status'}</th>
+                      <th className="py-2 text-start font-semibold">{state.lang === 'ar' ? 'الشهر' : state.lang === 'fr' ? 'Mois' : 'Month'}</th>
+                      <th className="py-2 text-start font-semibold">{state.lang === 'ar' ? 'المبلغ' : state.lang === 'fr' ? 'Montant' : 'Amount'}</th>
+                      <th className="py-2 text-start font-semibold">{state.lang === 'ar' ? 'الحالة' : state.lang === 'fr' ? 'Statut' : 'Status'}</th>
                     </tr>
                   </thead>
                   <tbody>
                     {customer.invoices.map((inv) => (
                       <tr key={inv.id} className="border-b border-slate-100 last:border-0 dark:border-slate-800/70">
-                        <td className="py-2.5 font-mono text-[11px]">{inv.number}</td>
-                        <td className="py-2.5">{inv.month}</td>
+                        <td className="py-2.5 font-mono text-[11px]" dir="ltr">{inv.number}</td>
+                        <td className="py-2.5" dir="ltr">{inv.month}</td>
                         <td className="py-2.5 font-semibold">{formatMru(inv.amountMru, state.lang)}</td>
                         <td className="py-2.5">
                           <span
@@ -289,7 +317,7 @@ export default function CustomerPortalPage() {
                                 : 'bg-amber-50 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300'
                             }`}
                           >
-                            {inv.status}
+                            {INVOICE_STATUS_LABELS[inv.status][state.lang]}
                           </span>
                         </td>
                       </tr>
@@ -579,7 +607,9 @@ export default function CustomerPortalPage() {
               <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">{t(inc.summary, state.lang)}</p>
               <div className="mt-3 flex items-center justify-between text-[11px] text-slate-500">
                 <span>{SERVICE_LABELS[inc.affectedService][state.lang]}</span>
-                <span className="font-bold uppercase text-[#155DFB] dark:text-cyan-400">{inc.status}</span>
+                <span className="font-bold uppercase text-[#155DFB] dark:text-cyan-400">
+                  {INCIDENT_STATUS_LABELS[inc.status][state.lang]}
+                </span>
               </div>
             </Card>
           ))}

@@ -63,6 +63,15 @@ export default function AgentWorkspacePage() {
   const [kbSearch, setKbSearch] = useState('');
   const [actionNotice, setActionNotice] = useState<{ type: 'ok' | 'warn'; text: string } | null>(null);
 
+  const queueCounts = useMemo(() => ({
+    all: state.tickets.length,
+    assigned: state.tickets.filter((tk) => tk.assignedAgentId === state.activeAgentId).length,
+    unassigned: state.tickets.filter((tk) => !tk.assignedAgentId).length,
+    priority: state.tickets.filter((tk) => tk.priority === 'critical' || tk.priority === 'high').length,
+  }), [state.tickets, state.activeAgentId]);
+
+  const PRIORITY_ORDER: Record<TicketPriority, number> = { critical: 0, high: 1, medium: 2, low: 3 };
+
   const filteredTickets = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     return state.tickets
@@ -77,6 +86,11 @@ export default function AgentWorkspacePage() {
           tk.description.toLowerCase().includes(q)
         );
       })
+      .sort((a, b) =>
+        queueFilter === 'priority'
+          ? PRIORITY_ORDER[a.priority] - PRIORITY_ORDER[b.priority]
+          : 0
+      )
       .slice(0, 60);
   }, [state.tickets, queueFilter, searchQuery, state.activeAgentId]);
 
@@ -242,12 +256,12 @@ export default function AgentWorkspacePage() {
           <div className="mb-2.5 grid grid-cols-4 gap-1 text-[10px]">
             {(
               [
-                ['all', state.lang === 'ar' ? 'الكل' : 'All'],
-                ['assigned', state.lang === 'ar' ? 'لي' : 'Mine'],
-                ['unassigned', state.lang === 'ar' ? 'غير مسند' : 'Unass.'],
-                ['priority', state.lang === 'ar' ? 'أولوية' : 'High'],
+                ['all', state.lang === 'ar' ? 'الكل' : state.lang === 'fr' ? 'Tous' : 'All', queueCounts.all],
+                ['assigned', state.lang === 'ar' ? 'لي' : state.lang === 'fr' ? 'Moi' : 'Mine', queueCounts.assigned],
+                ['unassigned', state.lang === 'ar' ? 'غير مسند' : state.lang === 'fr' ? 'Libre' : 'Open', queueCounts.unassigned],
+                ['priority', state.lang === 'ar' ? 'أولوية' : state.lang === 'fr' ? 'Haute' : 'High', queueCounts.priority],
               ] as const
-            ).map(([k, lbl]) => (
+            ).map(([k, lbl, cnt]) => (
               <button
                 key={k}
                 type="button"
@@ -258,7 +272,7 @@ export default function AgentWorkspacePage() {
                     : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300'
                 }`}
               >
-                {lbl}
+                {lbl} ({cnt})
               </button>
             ))}
           </div>

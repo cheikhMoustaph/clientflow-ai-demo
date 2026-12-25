@@ -470,6 +470,35 @@ export default function InteractiveDemoCenterPage() {
                 </p>
               </div>
             </div>
+            {stepIndex === 7 && (
+              <div className="mt-3 rounded-xl border border-cyan-400/40 bg-cyan-500/10 p-3.5 text-xs">
+                <p className="font-bold text-[#22D3EE]">
+                  {state.lang === 'ar' ? 'اكتملت الجولة التفاعلية بنجاح' : 'Guided Tour Completed'}
+                </p>
+                <p className="mt-1 text-slate-200">
+                  {state.lang === 'ar'
+                    ? `الحالة النهائية: ${ticket.status} · التقييم: ${ticket.survey?.rating ?? 5}/5 · تم تحديث مؤشرات الإدارة وسجل التدقيق.`
+                    : `Final status: ${ticket.status} · CSAT: ${ticket.survey?.rating ?? 5}/5 · KPIs and Audit Log updated.`}
+                </p>
+                <div className="mt-2.5 flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setStepIndex(0)}
+                    className="rounded-lg border border-slate-500 px-3 py-1.5 font-semibold text-white"
+                  >
+                    {state.lang === 'ar' ? 'العودة للجولة' : 'Restart Tour'}
+                  </button>
+                  <a
+                    href="https://cheikhmoustaph.com/ar#contact"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="rounded-lg bg-[#2563EB] px-3 py-1.5 font-bold text-white"
+                  >
+                    {state.lang === 'ar' ? 'اطلب نظاماً مشابهاً' : 'Request Similar System'} ↗
+                  </a>
+                </div>
+              </div>
+            )}
             {lastEvent && (
               <div className="mt-3 rounded-xl border border-emerald-200 bg-emerald-50/60 px-3 py-2 text-[11px] font-semibold text-emerald-800 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-200">
                 {lastEvent}

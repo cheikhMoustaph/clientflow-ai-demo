@@ -48,6 +48,8 @@ import {
 import { exportTicketsCsv, exportTicketsExcel } from '@/lib/exports';
 import { analyzeTextWithFlowAi } from '@/lib/flow-ai';
 import {
+  AGENT_STATUS_LABELS,
+  AUDIT_ACTION_LABELS,
   CATEGORY_LABELS,
   CITY_LABELS,
   COMMON_UI,
@@ -99,6 +101,8 @@ export default function AdminDashboardPage() {
   const [customerPage, setCustomerPage] = useState(1);
   const [ticketPage, setTicketPage] = useState(1);
   const [ticketSearch, setTicketSearch] = useState('');
+  const [auditSearch, setAuditSearch] = useState('');
+  const [auditActionFilter, setAuditActionFilter] = useState('all');
   const [reportDept, setReportDept] = useState<DepartmentId | 'all'>('all');
   const [reportCat, setReportCat] = useState<TicketCategory | 'all'>('all');
   const [aiPlaygroundText, setAiPlaygroundText] = useState(
@@ -401,7 +405,7 @@ export default function AdminDashboardPage() {
                         <tr key={s.id} className="border-b border-slate-100 dark:border-slate-800/70">
                           <td className="py-2.5 font-bold">{s.name}</td>
                           <td className="py-2.5">{DEPT_LABELS[s.departmentId][state.lang]}</td>
-                          <td className="py-2.5 uppercase text-[10px] font-bold">{s.status}</td>
+                          <td className="py-2.5 text-[10px] font-bold">{AGENT_STATUS_LABELS[s.status][state.lang]}</td>
                           <td className="py-2.5">{s.shiftLabel}</td>
                         </tr>
                       ))}
@@ -740,24 +744,67 @@ export default function AdminDashboardPage() {
 
           {/* 19 AUDIT LOG */}
           {module === 'audit' && (
-            <Card className="p-4">
-              <h3 className="mb-3 text-sm font-bold">{state.lang === 'ar' ? 'سجل التدقيق الداخلي' : 'Audit Log'}</h3>
+            <Card className="space-y-3 p-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h3 className="text-sm font-bold">
+                  {state.lang === 'ar' ? 'سجل التدقيق الداخلي (Audit Log)' : state.lang === 'fr' ? 'Journal d’audit interne' : 'Internal Audit Log'}
+                </h3>
+                <div className="flex flex-wrap gap-2">
+                  <input
+                    type="text"
+                    value={auditSearch}
+                    onChange={(e) => setAuditSearch(e.target.value)}
+                    placeholder={t(COMMON_UI.actions.search, state.lang)}
+                    className="rounded-lg border border-slate-200 px-3 py-1.5 text-xs dark:border-slate-700 dark:bg-slate-800"
+                  />
+                  <select
+                    value={auditActionFilter}
+                    onChange={(e) => setAuditActionFilter(e.target.value)}
+                    className="rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs dark:border-slate-700 dark:bg-slate-800"
+                  >
+                    <option value="all">{state.lang === 'ar' ? 'جميع الأحداث' : state.lang === 'fr' ? 'Toutes actions' : 'All Actions'}</option>
+                    {Array.from(new Set(state.auditLogs.map((l) => l.action))).map((act) => (
+                      <option key={act} value={act}>
+                        {AUDIT_ACTION_LABELS[act]?.[state.lang] ?? act}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
               <div className="space-y-2">
-                {state.auditLogs.slice(0, 40).map((log) => (
-                  <div key={log.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border p-2.5 text-xs dark:border-slate-800">
-                    <div>
-                      <span className="font-mono font-bold text-[#155DFB]">{log.action}</span> · <strong>{log.entityRef}</strong>
-                      <span className="ms-2 text-[10px] text-slate-400">({log.actorName})</span>
-                      <p className="text-slate-500">{log.detail}</p>
-                      {(log.oldValue || log.newValue) && (
-                        <p className="mt-0.5 font-mono text-[10px] text-cyan-600 dark:text-[#22D3EE]" dir="ltr">
-                          {log.oldValue ?? '—'} → {log.newValue ?? '—'}
-                        </p>
-                      )}
+                {state.auditLogs
+                  .filter((log) => {
+                    if (auditActionFilter !== 'all' && log.action !== auditActionFilter) return false;
+                    const q = auditSearch.trim().toLowerCase();
+                    if (!q) return true;
+                    return (
+                      log.action.toLowerCase().includes(q) ||
+                      log.entityRef.toLowerCase().includes(q) ||
+                      log.actorName.toLowerCase().includes(q) ||
+                      log.detail.toLowerCase().includes(q)
+                    );
+                  })
+                  .slice(0, 60)
+                  .map((log) => (
+                    <div key={log.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border p-2.5 text-xs dark:border-slate-800">
+                      <div>
+                        <span className="font-bold text-[#155DFB] dark:text-[#22D3EE]">
+                          {AUDIT_ACTION_LABELS[log.action]?.[state.lang] ?? log.action}
+                        </span>
+                        <span className="ms-1.5 font-mono text-[10px] text-slate-400" dir="ltr">({log.action})</span>
+                        {' · '}
+                        <strong dir="ltr">{log.entityRef}</strong>
+                        <span className="ms-2 text-[10px] text-slate-400">({log.actorName})</span>
+                        <p className="text-slate-500 dark:text-slate-300">{log.detail}</p>
+                        {(log.oldValue || log.newValue) && (
+                          <p className="mt-0.5 font-mono text-[10px] text-cyan-600 dark:text-[#22D3EE]" dir="ltr">
+                            {log.oldValue ?? '—'} → {log.newValue ?? '—'}
+                          </p>
+                        )}
+                      </div>
+                      <span className="text-[10px] text-slate-400" dir="ltr">{formatDateTime(log.timestamp, state.lang)}</span>
                     </div>
-                    <span className="text-[10px] text-slate-400">{formatDateTime(log.timestamp, state.lang)}</span>
-                  </div>
-                ))}
+                  ))}
               </div>
             </Card>
           )}
