@@ -3,32 +3,37 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --cf-navy: #0B1220;
-  --cf-blue: #155DFB;
-  --cf-cyan: #06B6D4;
+  --cf-canvas: #050816;
+  --cf-surface: #0B1120;
+  --cf-surface-2: #111827;
+  --cf-border: #1E293B;
+  --cf-border-strong: #334155;
+  --cf-blue: #2563EB;
+  --cf-cyan: #22D3EE;
+  --cf-violet: #8B5CF6;
   --cf-emerald: #10B981;
+  --cf-fg: #F8FAFC;
+  --cf-muted: #94A3B8;
+
+  /* Portal theme tokens (defaults to sleek dark futuristic enterprise; light mode supported) */
   --cf-bg: #F8FAFC;
-  --cf-surface: #FFFFFF;
-  --cf-border: #E2E8F0;
+  --cf-panel: #FFFFFF;
+  --cf-panel-border: #E2E8F0;
   --cf-text: #0F172A;
-  --cf-muted: #64748B;
+  --cf-text-muted: #64748B;
 }
 
 .dark {
-  --cf-bg: #070C16;
-  --cf-surface: #0F172A;
-  --cf-border: #1E293B;
-  --cf-text: #F1F5F9;
-  --cf-muted: #94A3B8;
+  --cf-bg: #050816;
+  --cf-panel: #0B1120;
+  --cf-panel-border: #1E293B;
+  --cf-text: #F8FAFC;
+  --cf-text-muted: #94A3B8;
 }
 
 @theme inline {
   --font-sans: var(--font-ibm-arabic), var(--font-inter), system-ui, -apple-system, sans-serif;
   --font-latin: var(--font-inter), system-ui, -apple-system, sans-serif;
-  --color-navy: #0B1220;
-  --color-electric: #155DFB;
-  --color-cyan-brand: #06B6D4;
-  --color-emerald-brand: #10B981;
 }
 
 html,
@@ -37,6 +42,7 @@ body {
   color: var(--cf-text);
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
+  scroll-behavior: smooth;
 }
 
 html[lang="fr"],
@@ -48,41 +54,105 @@ html[lang="ar"] {
   font-family: var(--font-ibm-arabic), var(--font-inter), system-ui, -apple-system, sans-serif;
 }
 
-.cf-surface {
-  background-color: var(--cf-surface);
-  border-color: var(--cf-border);
+/* Precision hairlines & dot matrix for dark marketing stages */
+.cf-v2-dots {
+  background-image: radial-gradient(rgba(148, 163, 184, 0.14) 1px, transparent 1px);
+  background-size: 28px 28px;
 }
 
-.cf-subtle-grid {
+.cf-v2-grid {
   background-image:
-    linear-gradient(to right, rgba(21, 93, 251, 0.05) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(21, 93, 251, 0.05) 1px, transparent 1px);
-  background-size: 40px 40px;
+    linear-gradient(to right, rgba(37, 99, 235, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(37, 99, 235, 0.06) 1px, transparent 1px);
+  background-size: 64px 64px;
 }
 
-.dark .cf-subtle-grid {
-  background-image:
-    linear-gradient(to right, rgba(56, 189, 248, 0.06) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(56, 189, 248, 0.06) 1px, transparent 1px);
+/* Subtle keyframes */
+@keyframes cf-pulse-ring {
+  0% { transform: scale(0.85); opacity: 0.75; }
+  70% { transform: scale(1.9); opacity: 0; }
+  100% { transform: scale(1.9); opacity: 0; }
 }
 
-/* Custom sleek scrollbars */
+@keyframes cf-dash-flow {
+  0% { stroke-dashoffset: 48; }
+  100% { stroke-dashoffset: 0; }
+}
+
+@keyframes cf-beam-sweep {
+  0% { transform: translateX(-100%); opacity: 0; }
+  20% { opacity: 0.7; }
+  80% { opacity: 0.7; }
+  100% { transform: translateX(100%); opacity: 0; }
+}
+
+@keyframes cf-spin-slow {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.cf-animate-ring {
+  animation: cf-pulse-ring 2.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.cf-animate-dash {
+  stroke-dasharray: 6 6;
+  animation: cf-dash-flow 1.8s linear infinite;
+}
+
+.cf-animate-spin-slow {
+  animation: cf-spin-slow 18s linear infinite;
+}
+
+.cf-spotlight {
+  position: relative;
+  overflow: hidden;
+}
+
+.cf-spotlight::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    420px circle at var(--spot-x, 50%) var(--spot-y, 50%),
+    rgba(34, 211, 238, 0.09),
+    transparent 60%
+  );
+  opacity: 0;
+  transition: opacity 280ms ease;
+  pointer-events: none;
+}
+
+.cf-spotlight:hover::before {
+  opacity: 1;
+}
+
+/* Respect reduced motion globally */
+@media (prefers-reduced-motion: reduce) {
+  .cf-animate-ring,
+  .cf-animate-dash,
+  .cf-animate-spin-slow {
+    animation: none !important;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+/* Scrollbar */
 ::-webkit-scrollbar {
-  width: 7px;
-  height: 7px;
+  width: 6px;
+  height: 6px;
 }
 ::-webkit-scrollbar-track {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(100, 116, 139, 0.3);
+  background: rgba(100, 116, 139, 0.35);
   border-radius: 9999px;
 }
-::-webkit-scrollbar-thumb:hover {
-  background: rgba(100, 116, 139, 0.5);
-}
 
-/* Print / PDF watermark & clean report styling */
+/* Print watermark */
 @media print {
   .no-print {
     display: none !important;

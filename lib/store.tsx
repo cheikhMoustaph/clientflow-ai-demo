@@ -75,8 +75,9 @@ interface ClientFlowContextValue {
     ticketId: string,
     body: string,
     authorType: 'customer' | 'agent' | 'supervisor',
-    options?: { isAiAssisted?: boolean; attachmentName?: string }
-  ) => void;
+    options?: { isAiAssisted?: boolean; attachmentName?: string; actorNameOverride?: string }
+  ) => { sent: boolean; duplicate?: boolean };
+  logAiDecision: (ticketId: string, decision: 'AI_APPROVE' | 'AI_EDIT' | 'AI_REJECT', detail: string) => void;
   addInternalNote: (ticketId: string, note: string, isCoaching?: boolean) => void;
   updateTicketStatus: (ticketId: string, status: TicketStatus, actorRole?: DemoRole) => void;
   updateTicketPriority: (ticketId: string, priority: TicketPriority) => void;
@@ -262,25 +263,30 @@ export function ClientFlowProvider({ children }: { children: React.ReactNode }) 
         const nextTickets = prev.tickets.map((t) => {
           if (t.status === 'resolved' || t.status === 'closed' || t.status === 'waiting_customer') return t;
           const ev = evaluateTicketSla(t, nextNowIso, prev.slaPolicies);
-          const newlyBreached =
-            (ev.firstResponseBreached && !t.sla.firstResponseBreached) ||
-            (ev.resolutionBreached && !t.sla.resolutionBreached);
+          const newlyFrBreached = ev.firstResponseBreached && !t.sla.firstResponseBreached;
+          const newlyResBreached = ev.resolutionBreached && !t.sla.resolutionBreached;
+          const newlyBreached = newlyFrBreached || newlyResBreached;
 
           if (newlyBreached) {
             touchedRef.current.add(t.id);
+            const breachPhaseLabelAr = newlyFrBreached && !newlyResBreached
+              ? 'مهلة أول استجابة (First Response)'
+              : newlyResBreached
+                ? 'مهلة الحل الكامل (Resolution)'
+                : 'مهلة SLA';
             const shouldEscalate = Boolean(autoEscalateRule) && (t.priority === 'critical' || t.priority === 'high') && t.status !== 'escalated';
             if (newNotifications.length < 5) {
               newNotifications.push({
                 id: `notif-sla-${Date.now()}-${t.id}`,
                 title: {
-                  ar: shouldEscalate ? `تصعيد تلقائي SLA: ${t.ticketNumber}` : `تحذير تجاوز SLA: ${t.ticketNumber}`,
+                  ar: shouldEscalate ? `تصعيد تلقائي SLA (${breachPhaseLabelAr}): ${t.ticketNumber}` : `تحذير تجاوز ${breachPhaseLabelAr}: ${t.ticketNumber}`,
                   fr: shouldEscalate ? `Escalade auto SLA : ${t.ticketNumber}` : `Dépassement SLA : ${t.ticketNumber}`,
                   en: shouldEscalate ? `Auto SLA Escalation: ${t.ticketNumber}` : `SLA Breach Alert: ${t.ticketNumber}`,
                 },
                 body: {
-                  ar: `تم تقديم الوقت المحاكى (+${minutes} دقيقة) مما أدى إلى تجاوز مهلة التذكرة.`,
-                  fr: `L’heure simulée a avancé (+${minutes} min), déclenchant l’alerte SLA.`,
-                  en: `Simulated time advanced (+${minutes} min), triggering an SLA breach alert.`,
+                  ar: `تم تقديم الوقت المحاكى (+${minutes} دقيقة) وتجاوز ${breachPhaseLabelAr} للتذكرة.`,
+                  fr: `L’heure simulée a avancé (+${minutes} min), dépassant l’échéance SLA.`,
+                  en: `Simulated time advanced (+${minutes} min), breaching the active SLA phase.`,
                 },
                 createdAt: nextNowIso,
                 read: false,
@@ -297,9 +303,9 @@ export function ClientFlowProvider({ children }: { children: React.ReactNode }) 
                 executedAt: nextNowIso,
                 result: 'simulated',
                 detail: {
-                  ar: `تصعيد تلقائي داخل بيئة العرض بعد تجاوز مهلة SLA (الوقت المحاكى).`,
+                  ar: `تصعيد تلقائي بعد تجاوز ${breachPhaseLabelAr} (وقت محاكى).`,
                   fr: `Escalade automatique simulée suite au dépassement SLA.`,
-                  en: `Simulated auto-escalation after SLA target expired.`,
+                  en: `Simulated auto-escalation after active SLA phase expired.`,
                 },
               });
             }
@@ -320,7 +326,7 @@ export function ClientFlowProvider({ children }: { children: React.ReactNode }) 
                       id: `msg-sla-${Date.now()}-${t.id}`,
                       authorType: 'system' as const,
                       authorName: 'SLA Engine (محاكاة)',
-                      body: 'تم تصعيد التذكرة تلقائياً إلى المشرف المناوب بسبب تجاوز مهلة اتفاقية مستوى الخدمة (وقت محاكى).',
+                      body: `تم تصعيد التذكرة تلقائياً إلى المشرف المناوب بسبب تجاوز ${breachPhaseLabelAr} (وقت محاكى).`,
                       createdAt: nextNowIso,
                     },
                   ]
@@ -545,8 +551,20 @@ export function ClientFlowProvider({ children }: { children: React.ReactNode }) 
       ticketId: string,
       body: string,
       authorType: 'customer' | 'agent' | 'supervisor',
-      options?: { isAiAssisted?: boolean; attachmentName?: string }
-    ) => {
+      options?: { isAiAssisted?: boolean; attachmentName?: string; actorNameOverride?: string }
+    ): { sent: boolean; duplicate?: boolean } => {
+      const trimmed = body.trim();
+      if (!trimmed) return { sent: false };
+
+      const existingTicket = state.tickets.find((t) => t.id === ticketId);
+      const lastStaffOrSame = existingTicket?.messages
+        .slice()
+        .reverse()
+        .find((m) => m.authorType === authorType);
+      if (lastStaffOrSame && lastStaffOrSame.body.trim() === trimmed) {
+        return { sent: false, duplicate: true };
+      }
+
       commit((prev) => {
         const nowIso = prev.simulatedNowIso;
         const staffMember =
@@ -557,7 +575,8 @@ export function ClientFlowProvider({ children }: { children: React.ReactNode }) 
               : undefined;
         const customer = prev.customers.find((c) => c.id === prev.activeCustomerId);
         const authorName =
-          authorType === 'customer' ? (customer?.name ?? 'العميل') : (staffMember?.name ?? 'فريق الدعم');
+          options?.actorNameOverride ??
+          (authorType === 'customer' ? (customer?.name ?? 'العميل') : (staffMember?.name ?? 'فريق الدعم'));
 
         return {
           ...prev,
@@ -584,10 +603,10 @@ export function ClientFlowProvider({ children }: { children: React.ReactNode }) 
               messages: [
                 ...t.messages,
                 {
-                  id: `msg-${Date.now()}`,
+                  id: `msg-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
                   authorType,
                   authorName,
-                  body,
+                  body: trimmed,
                   createdAt: nowIso,
                   isAiAssisted: options?.isAiAssisted,
                   attachments: options?.attachmentName
@@ -599,19 +618,49 @@ export function ClientFlowProvider({ children }: { children: React.ReactNode }) 
           }),
           auditLogs: [
             {
-              id: `aud-msg-${Date.now()}`,
+              id: `aud-msg-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
               timestamp: nowIso,
               actorName: authorName,
               actorRole: authorType,
               action: options?.isAiAssisted ? 'APPROVE_AI_REPLY' : 'ADD_MESSAGE',
               entityType: 'ticket' as const,
               entityRef: prev.tickets.find((t) => t.id === ticketId)?.ticketNumber ?? ticketId,
-              detail: body.slice(0, 120),
+              oldValue: existingTicket?.status,
+              newValue: authorType === 'customer' ? 'customer_reply' : 'in_progress',
+              detail: trimmed.slice(0, 140),
             },
             ...prev.auditLogs,
-          ].slice(0, 120),
+          ].slice(0, 150),
         };
       }, ticketId);
+      return { sent: true };
+    },
+    [commit, state.tickets]
+  );
+
+  const logAiDecision = useCallback(
+    (ticketId: string, decision: 'AI_APPROVE' | 'AI_EDIT' | 'AI_REJECT', detail: string) => {
+      commit((prev) => {
+        const nowIso = prev.simulatedNowIso;
+        const actor = prev.staff.find((s) => s.id === prev.activeAgentId);
+        const ticket = prev.tickets.find((t) => t.id === ticketId);
+        return {
+          ...prev,
+          auditLogs: [
+            {
+              id: `aud-ai-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
+              timestamp: nowIso,
+              actorName: actor?.name ?? 'موظف الدعم',
+              actorRole: 'agent' as const,
+              action: decision,
+              entityType: 'ticket' as const,
+              entityRef: ticket?.ticketNumber ?? ticketId,
+              detail,
+            },
+            ...prev.auditLogs,
+          ].slice(0, 150),
+        };
+      });
     },
     [commit]
   );
@@ -1047,15 +1096,36 @@ export function ClientFlowProvider({ children }: { children: React.ReactNode }) 
 
   const linkTicketToIncident = useCallback(
     (ticketId: string, incidentId: string) => {
-      commit((prev) => ({
-        ...prev,
-        tickets: prev.tickets.map((t) => (t.id === ticketId ? { ...t, incidentId } : t)),
-        incidents: prev.incidents.map((inc) =>
-          inc.id === incidentId && !inc.linkedTicketIds.includes(ticketId)
-            ? { ...inc, linkedTicketIds: [ticketId, ...inc.linkedTicketIds] }
-            : inc
-        ),
-      }), ticketId);
+      commit((prev) => {
+        const ticket = prev.tickets.find((t) => t.id === ticketId);
+        const incident = prev.incidents.find((i) => i.id === incidentId);
+        if (!ticket || !incident || ticket.incidentId === incidentId) return prev;
+        const nowIso = prev.simulatedNowIso;
+        return {
+          ...prev,
+          tickets: prev.tickets.map((t) => (t.id === ticketId ? { ...t, incidentId, updatedAt: nowIso } : t)),
+          incidents: prev.incidents.map((inc) =>
+            inc.id === incidentId && !inc.linkedTicketIds.includes(ticketId)
+              ? { ...inc, linkedTicketIds: [ticketId, ...inc.linkedTicketIds] }
+              : inc
+          ),
+          auditLogs: [
+            {
+              id: `aud-link-${Date.now()}`,
+              timestamp: nowIso,
+              actorName: prev.staff.find((s) => s.id === prev.activeSupervisorId)?.name ?? 'نظام التوجيه',
+              actorRole: prev.activeRole,
+              action: 'LINK_INCIDENT',
+              entityType: 'incident' as const,
+              entityRef: incident.code,
+              oldValue: ticket.incidentId ?? 'none',
+              newValue: incident.code,
+              detail: `ربط التذكرة ${ticket.ticketNumber} بالحادثة ${incident.code}.`,
+            },
+            ...prev.auditLogs,
+          ].slice(0, 150),
+        };
+      }, ticketId);
     },
     [commit]
   );
@@ -1169,6 +1239,7 @@ export function ClientFlowProvider({ children }: { children: React.ReactNode }) 
       resetDemo,
       createTicket,
       addMessage,
+      logAiDecision,
       addInternalNote,
       updateTicketStatus,
       updateTicketPriority,
@@ -1200,6 +1271,7 @@ export function ClientFlowProvider({ children }: { children: React.ReactNode }) 
       resetDemo,
       createTicket,
       addMessage,
+      logAiDecision,
       addInternalNote,
       updateTicketStatus,
       updateTicketPriority,

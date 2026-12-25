@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 72" fill="none">
+  <defs>
+    <linearGradient id="cf-grad-l" x1="8" y1="8" x2="60" y2="62" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#155DFB" />
+      <stop offset="100%" stop-color="#06B6D4" />
+    </linearGradient>
+  </defs>
+  <rect x="4" y="6" width="60" height="60" rx="16" fill="#0B1220" />
+  <path d="M41.5 24.5C39 22.2 35.7 21 32.2 21C23.8 21 17 27.7 17 36C17 44.3 23.8 51 32.2 51C35.7 51 39 49.8 41.5 47.5" stroke="url(#cf-grad-l)" stroke-width="5.5" stroke-linecap="round" />
+  <path d="M30 36H47M47 36L41.5 30.5M47 36L41.5 41.5" stroke="#10B981" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" />
+  <circle cx="49" cy="22" r="3.5" fill="#06B6D4" />
+  <text x="80" y="42" fill="#0B1220" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="30" font-weight="800" letter-spacing="-0.03em">ClientFlow</text>
+  <rect x="242" y="21" width="44" height="24" rx="7" fill="#155DFB" fill-opacity="0.12" />
+  <text x="264" y="38" fill="#155DFB" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="15" font-weight="700" text-anchor="middle">AI</text>
+  <text x="81" y="57" fill="#475569" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="10.5" font-weight="600" letter-spacing="0.14em">ENTERPRISE CUSTOMER OPS</text>
+</svg>

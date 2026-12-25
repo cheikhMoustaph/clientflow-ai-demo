@@ -49,7 +49,7 @@ export default function RootLayout({
       lang="ar"
       dir="rtl"
       suppressHydrationWarning
-      className={`${ibmArabic.variable} ${inter.variable} h-full antialiased`}
+      className={`${ibmArabic.variable} ${inter.variable} dark h-full antialiased`}
     >
       <body className="min-h-full bg-[var(--cf-bg)] text-[var(--cf-text)] overflow-x-hidden">
         <ClientFlowProvider>{children}</ClientFlowProvider>

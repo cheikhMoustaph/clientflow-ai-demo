@@ -259,12 +259,24 @@ export function analyzeTextWithFlowAi(params: {
   const { text, customerSegment, explicitCategory, existingTickets = [], customerId, city, articles } = params;
   const norm = normalize(text);
 
-  let matchedRule = KEYWORD_RULES.find((rule) =>
-    rule.keywords.some((kw) => norm.includes(normalize(kw)))
-  );
+  const scoredRules = KEYWORD_RULES.map((rule) => {
+    const score = rule.keywords.reduce(
+      (acc, kw) => (norm.includes(normalize(kw)) ? acc + (kw.length > 5 ? 3 : 2) : acc),
+      0
+    );
+    return { rule, score };
+  })
+    .filter((x) => x.score > 0)
+    .sort((a, b) => b.score - a.score);
 
-  if (!matchedRule && explicitCategory && explicitCategory !== 'general_inquiry') {
-    matchedRule = KEYWORD_RULES.find((rule) => rule.category === explicitCategory);
+  let matchedRule = scoredRules[0]?.rule;
+
+  // Respect explicitCategory when keyword signal is absent or tied
+  if (explicitCategory && explicitCategory !== 'general_inquiry') {
+    const explicitRule = KEYWORD_RULES.find((rule) => rule.category === explicitCategory);
+    if (explicitRule && (!matchedRule || scoredRules[0].score <= 2)) {
+      matchedRule = explicitRule;
+    }
   }
 
   const category: TicketCategory = matchedRule?.category ?? explicitCategory ?? 'general_inquiry';

@@ -65,7 +65,7 @@ export function PortalShell({
     <div className="min-h-screen bg-[var(--cf-bg)] text-[var(--cf-text)] pb-20 lg:pb-0">
       <DemoDisclosureBanner compact />
 
-      <header className="no-print sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur dark:border-slate-800 dark:bg-[#0B1220]/95">
+      <header className="no-print sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur-xl dark:border-slate-800/90 dark:bg-[#050816]/92">
         <div className="mx-auto flex h-14 max-w-[1600px] items-center justify-between gap-2 px-3 sm:px-5">
           <div className="flex items-center gap-3 min-w-0">
             <Link href="/" className="shrink-0" aria-label="ClientFlow AI Home">
