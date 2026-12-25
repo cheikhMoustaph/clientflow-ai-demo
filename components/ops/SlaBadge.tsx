@@ -48,20 +48,29 @@ export function SlaBadge({
               Icon: CheckCircle2,
             };
 
+  const phaseLabel =
+    ev.phase === 'first_response'
+      ? lang === 'ar' ? 'أول استجابة' : lang === 'fr' ? '1ère rép.' : 'FRT'
+      : ev.phase === 'resolution'
+        ? lang === 'ar' ? 'مهلة الحل' : lang === 'fr' ? 'Résolution' : 'Resolution'
+        : ev.phase === 'paused'
+          ? lang === 'ar' ? 'متوقف' : lang === 'fr' ? 'En pause' : 'Paused'
+          : lang === 'ar' ? 'مكتمل' : lang === 'fr' ? 'Clôturé' : 'Done';
+
   const label =
     ev.status === 'paused'
       ? lang === 'ar'
-        ? 'متوقف مؤقتاً'
+        ? 'متوقف مؤقتاً (بانتظار العميل)'
         : lang === 'fr'
-          ? 'En pause'
-          : 'Paused'
+          ? 'En pause (client)'
+          : 'Paused (customer)'
       : ev.status === 'met'
         ? lang === 'ar'
           ? 'مطابق لـ SLA'
           : lang === 'fr'
             ? 'SLA respecté'
             : 'SLA Met'
-        : formatRemainingDuration(ev.remainingMinutes, lang);
+        : `${phaseLabel}: ${formatRemainingDuration(ev.remainingMinutes, lang)}`;
 
   return (
     <div className={showBar ? 'w-full space-y-1.5' : 'inline-block'}>

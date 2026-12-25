@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { AlertTriangle, CheckCircle2, Layers, Radio, Users } from 'lucide-react';
+import { isTicketActive } from '@/lib/analytics';
 import { CITY_LABELS, SERVICE_LABELS, t } from '@/lib/i18n';
 import { useClientFlow } from '@/lib/store';
 import type { CityId } from '@/lib/types';
@@ -24,9 +25,9 @@ export function MauritaniaIncidentMap() {
   const [groupedDemo, setGroupedDemo] = useState(true);
 
   const cityIncidents = state.incidents.filter((i) => i.city === selectedCity);
-  const cityTickets = state.tickets.filter(
-    (tk) => tk.city === selectedCity && tk.status !== 'closed'
-  );
+  const allCityTickets = state.tickets.filter((tk) => tk.city === selectedCity);
+  // Canonical definition identical to Executive Dashboard KPI `activeTickets`
+  const cityTickets = allCityTickets.filter(isTicketActive);
 
   const severityColor = {
     critical: '#EF4444',
@@ -156,7 +157,14 @@ export function MauritaniaIncidentMap() {
           </svg>
         </div>
 
-        <div className="mt-3 flex flex-wrap gap-1.5">
+        <div className="mt-3 flex flex-wrap items-center gap-3 border-t border-slate-800/80 pt-3 text-[10px] text-slate-400">
+          <span className="inline-flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-rose-500" /> {state.lang === 'ar' ? 'حرج' : state.lang === 'fr' ? 'Critique' : 'Critical'}</span>
+          <span className="inline-flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-orange-500" /> {state.lang === 'ar' ? 'عالٍ' : state.lang === 'fr' ? 'Élevé' : 'High'}</span>
+          <span className="inline-flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-[#22D3EE]" /> {state.lang === 'ar' ? 'متوسط' : state.lang === 'fr' ? 'Moyen' : 'Medium'}</span>
+          <span className="inline-flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-[#10B981]" /> {state.lang === 'ar' ? 'منخفض / مستقر' : state.lang === 'fr' ? 'Bas / Résolu' : 'Low / Resolved'}</span>
+        </div>
+
+        <div className="mt-2.5 flex flex-wrap gap-1.5">
           {(Object.keys(CITY_COORDS) as CityId[]).map((cityId) => (
             <button
               key={cityId}
@@ -182,7 +190,17 @@ export function MauritaniaIncidentMap() {
             </h3>
             <p className="text-xs text-slate-400">
               {cityTickets.length}{' '}
-              {state.lang === 'ar' ? 'تذاكر مفتوحة في المدينة' : 'open tickets'}
+              {state.lang === 'ar'
+                ? 'نشطة'
+                : state.lang === 'fr'
+                  ? 'actifs'
+                  : 'active'}{' '}
+              · {allCityTickets.length}{' '}
+              {state.lang === 'ar'
+                ? 'إجمالي تذاكر المدينة'
+                : state.lang === 'fr'
+                  ? 'total ville'
+                  : 'total city'}
             </p>
           </div>
           <Radio className="h-5 w-5 text-[#22D3EE]" />

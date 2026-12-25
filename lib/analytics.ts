@@ -6,17 +6,54 @@ import type {
   Sentiment,
   Ticket,
   TicketCategory,
+  TicketStatus,
 } from './types';
+
+/**
+ * Canonical single source of truth for ticket status classification.
+ * Used identically across Executive Dashboard, Supervisor Dashboard,
+ * Operations Map, Customer Portal, and Reports.
+ */
+export const OPEN_NON_ESCALATED_STATUSES: readonly TicketStatus[] = [
+  'new',
+  'open',
+  'in_progress',
+  'waiting_customer',
+  'reopened',
+];
+
+export const ACTIVE_TICKET_STATUSES: readonly TicketStatus[] = [
+  ...OPEN_NON_ESCALATED_STATUSES,
+  'escalated',
+];
+
+export const CLOSED_TICKET_STATUSES: readonly TicketStatus[] = ['resolved', 'closed'];
+
+export function isTicketOpenNonEscalated(ticket: Pick<Ticket, 'status'>): boolean {
+  return OPEN_NON_ESCALATED_STATUSES.includes(ticket.status);
+}
+
+export function isTicketActive(ticket: Pick<Ticket, 'status'>): boolean {
+  return ACTIVE_TICKET_STATUSES.includes(ticket.status);
+}
+
+export function isTicketResolvedOrClosed(ticket: Pick<Ticket, 'status'>): boolean {
+  return CLOSED_TICKET_STATUSES.includes(ticket.status);
+}
 
 export interface DashboardKpis {
   totalTickets: number;
+  /** Active non-escalated tickets */
   openTickets: number;
+  /** All unresolved tickets = openTickets + escalatedTickets */
+  activeTickets: number;
   resolvedTickets: number;
   escalatedTickets: number;
   reopenedTickets: number;
   avgFirstResponseMin: number;
   avgResolutionHours: number;
   slaComplianceRate: number;
+  slaBreachedCount: number;
   csatAverage: number;
   csatResponses: number;
   fcrRate: number;
@@ -28,16 +65,10 @@ export interface DashboardKpis {
 
 export function computeKpis(tickets: Ticket[], state: Pick<ClientFlowState, 'staff'>): DashboardKpis {
   const totalTickets = tickets.length;
-  const openTickets = tickets.filter(
-    (t) =>
-      t.status === 'new' ||
-      t.status === 'open' ||
-      t.status === 'in_progress' ||
-      t.status === 'waiting_customer' ||
-      t.status === 'reopened'
-  ).length;
-  const resolvedTickets = tickets.filter((t) => t.status === 'resolved' || t.status === 'closed').length;
+  const openTickets = tickets.filter(isTicketOpenNonEscalated).length;
   const escalatedTickets = tickets.filter((t) => t.status === 'escalated').length;
+  const activeTickets = openTickets + escalatedTickets;
+  const resolvedTickets = tickets.filter(isTicketResolvedOrClosed).length;
   const reopenedTickets = tickets.filter((t) => t.reopenedCount > 0 || t.status === 'reopened').length;
 
   let frSum = 0;
@@ -46,6 +77,7 @@ export function computeKpis(tickets: Ticket[], state: Pick<ClientFlowState, 'sta
   let resCount = 0;
   let slaMetCount = 0;
   let slaTotalCount = 0;
+  let slaBreachedCount = 0;
   let csatSum = 0;
   let csatResponses = 0;
   let fcrCount = 0;
@@ -53,6 +85,8 @@ export function computeKpis(tickets: Ticket[], state: Pick<ClientFlowState, 'sta
 
   for (const t of tickets) {
     if (t.aiAssisted) aiCount++;
+    if (t.sla.firstResponseBreached || t.sla.resolutionBreached) slaBreachedCount++;
+
     if (t.sla.firstRespondedAt) {
       const diff = (new Date(t.sla.firstRespondedAt).getTime() - new Date(t.createdAt).getTime()) / 60_000;
       if (diff >= 0 && diff < 20_000) {
@@ -60,7 +94,7 @@ export function computeKpis(tickets: Ticket[], state: Pick<ClientFlowState, 'sta
         frCount++;
       }
     }
-    if (t.status === 'resolved' || t.status === 'closed') {
+    if (isTicketResolvedOrClosed(t)) {
       slaTotalCount++;
       if (!t.sla.resolutionBreached && !t.sla.firstResponseBreached) slaMetCount++;
       if (t.firstContactResolved) fcrCount++;
@@ -80,17 +114,19 @@ export function computeKpis(tickets: Ticket[], state: Pick<ClientFlowState, 'sta
 
   const agents = state.staff.filter((s) => s.role === 'agent');
   const activeAgents = agents.filter((a) => a.status === 'online' || a.status === 'busy').length;
-  const avgWorkloadPerAgent = agents.length > 0 ? Number(((openTickets + escalatedTickets) / agents.length).toFixed(1)) : 0;
+  const avgWorkloadPerAgent = agents.length > 0 ? Number((activeTickets / agents.length).toFixed(1)) : 0;
 
   return {
     totalTickets,
     openTickets,
+    activeTickets,
     resolvedTickets,
     escalatedTickets,
     reopenedTickets,
     avgFirstResponseMin: frCount > 0 ? Math.round(frSum / frCount) : 0,
     avgResolutionHours: resCount > 0 ? Number((resSum / resCount).toFixed(1)) : 0,
     slaComplianceRate: slaTotalCount > 0 ? Number(((slaMetCount / slaTotalCount) * 100).toFixed(1)) : 100,
+    slaBreachedCount,
     csatAverage: csatResponses > 0 ? Number((csatSum / csatResponses).toFixed(2)) : 0,
     csatResponses,
     fcrRate: resolvedTickets > 0 ? Number(((fcrCount / resolvedTickets) * 100).toFixed(1)) : 0,
@@ -112,14 +148,14 @@ export function computeMonthlyTrends(tickets: Ticket[], lang: Language) {
     const key = `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}`;
     if (!buckets.has(key)) {
       const label = new Intl.DateTimeFormat(
-        lang === 'ar' ? 'ar-MA' : lang === 'fr' ? 'fr-FR' : 'en-US',
+        lang === 'ar' ? 'ar-MR' : lang === 'fr' ? 'fr-FR' : 'en-US',
         { month: 'short' }
       ).format(new Date(`${key}-01T12:00:00Z`));
       buckets.set(key, { key, label, volume: 0, resolved: 0, slaMet: 0, slaTotal: 0, csatSum: 0, csatCount: 0 });
     }
     const b = buckets.get(key)!;
     b.volume++;
-    if (t.status === 'resolved' || t.status === 'closed') {
+    if (isTicketResolvedOrClosed(t)) {
       b.resolved++;
       b.slaTotal++;
       if (!t.sla.resolutionBreached && !t.sla.firstResponseBreached) b.slaMet++;
@@ -159,7 +195,7 @@ export function computeByDepartment(tickets: Ticket[], lang: Language) {
   for (const t of tickets) {
     const cur = map.get(t.departmentId) ?? { count: 0, open: 0, slaMet: 0, slaTotal: 0 };
     cur.count++;
-    if (t.status !== 'resolved' && t.status !== 'closed') cur.open++;
+    if (isTicketActive(t)) cur.open++;
     else {
       cur.slaTotal++;
       if (!t.sla.resolutionBreached && !t.sla.firstResponseBreached) cur.slaMet++;
@@ -179,7 +215,7 @@ export function computeBySentiment(tickets: Ticket[], lang: Language) {
   const order: Sentiment[] = ['positive', 'neutral', 'negative', 'frustrated'];
   const colors: Record<Sentiment, string> = {
     positive: '#10B981',
-    neutral: '#06B6D4',
+    neutral: '#22D3EE',
     negative: '#F59E0B',
     frustrated: '#EF4444',
   };
@@ -195,8 +231,8 @@ export function computeAgentPerformance(tickets: Ticket[], state: Pick<ClientFlo
   const agents = state.staff.filter((s) => s.role === 'agent');
   return agents.map((agent) => {
     const assigned = tickets.filter((t) => t.assignedAgentId === agent.id);
-    const active = assigned.filter((t) => t.status !== 'resolved' && t.status !== 'closed');
-    const resolved = assigned.filter((t) => t.status === 'resolved' || t.status === 'closed');
+    const active = assigned.filter(isTicketActive);
+    const resolved = assigned.filter(isTicketResolvedOrClosed);
     const escalated = assigned.filter((t) => t.status === 'escalated');
     const slaMet = resolved.filter((t) => !t.sla.resolutionBreached && !t.sla.firstResponseBreached).length;
     const surveys = resolved.filter((t) => t.survey);
@@ -204,12 +240,10 @@ export function computeAgentPerformance(tickets: Ticket[], state: Pick<ClientFlo
       surveys.length > 0
         ? Number((surveys.reduce((acc, t) => acc + (t.survey?.rating ?? 0), 0) / surveys.length).toFixed(2))
         : 0;
+    const qaTickets = resolved.filter((t) => t.qualityScore);
     const avgQuality =
-      resolved.filter((t) => t.qualityScore).length > 0
-        ? Math.round(
-            resolved.reduce((acc, t) => acc + (t.qualityScore ?? 0), 0) /
-              resolved.filter((t) => t.qualityScore).length
-          )
+      qaTickets.length > 0
+        ? Math.round(qaTickets.reduce((acc, t) => acc + (t.qualityScore ?? 0), 0) / qaTickets.length)
         : 0;
 
     return {

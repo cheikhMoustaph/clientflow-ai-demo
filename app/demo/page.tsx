@@ -100,8 +100,12 @@ export default function InteractiveDemoCenterPage() {
 
   const [stepIndex, setStepIndex] = useState(0);
   const [activeTicketId, setActiveTicketId] = useState('tkt-1500');
+  const [demoTicketCreated, setDemoTicketCreated] = useState(false);
+  const [aiRevealed, setAiRevealed] = useState(false);
+  const [incidentRevealed, setIncidentRevealed] = useState(false);
   const [mobileView, setMobileView] = useState<'customer' | 'agent'>('customer');
   const [resetConfirm, setResetConfirm] = useState(false);
+  const [lastEvent, setLastEvent] = useState<string | null>(null);
 
   const currentScenario = SCENARIOS[stepIndex];
   const ticket = useMemo(
@@ -128,39 +132,67 @@ export default function InteractiveDemoCenterPage() {
   const executeStepAction = () => {
     switch (stepIndex) {
       case 0: {
-        const created = createTicket({
-          subject: 'الإنترنت مقطوع عندي منذ يومين',
-          description: 'الإنترنت مقطوع عندي منذ يومين واتصلت أكثر من مرة ولم يتم حل المشكلة.',
-          category: 'internet_outage',
-          serviceType: 'fiber',
-          city: 'nouakchott',
-        });
-        setActiveTicketId(created.id);
+        // Prevent duplicate ticket creation on repeated tour runs
+        if (!demoTicketCreated) {
+          const created = createTicket({
+            subject: 'الإنترنت مقطوع عندي منذ يومين',
+            description: 'الإنترنت مقطوع عندي منذ يومين واتصلت أكثر من مرة ولم يتم حل المشكلة.',
+            category: 'internet_outage',
+            serviceType: 'fiber',
+            city: 'nouakchott',
+          });
+          setActiveTicketId(created.id);
+          setDemoTicketCreated(true);
+          setLastEvent(
+            state.lang === 'ar'
+              ? `تم إنشاء التذكرة ${created.ticketNumber} بنجاح دون تكرار.`
+              : `Ticket ${created.ticketNumber} created cleanly.`
+          );
+        } else {
+          setLastEvent(
+            state.lang === 'ar'
+              ? `تمت إعادة استخدام تذكرة الجولة ${ticket.ticketNumber} لمنع التكرار.`
+              : `Reusing tour ticket ${ticket.ticketNumber} to avoid duplicates.`
+          );
+        }
         setStepIndex(1);
         break;
       }
       case 1:
+        setAiRevealed(true);
+        setLastEvent(state.lang === 'ar' ? 'تم تشغيل تحليل Flow AI وإظهار النتائج.' : 'Flow AI analysis executed.');
         setStepIndex(2);
         break;
-      case 2:
-        addMessage(ticket.id, ai.suggestedReply[state.lang], 'agent', { isAiAssisted: true });
+      case 2: {
+        const res = addMessage(ticket.id, ai.suggestedReply[state.lang], 'agent', { isAiAssisted: true });
+        setLastEvent(
+          res.duplicate
+            ? state.lang === 'ar' ? 'تم منع إرسال رد مكرر.' : 'Duplicate reply prevented.'
+            : state.lang === 'ar' ? 'تم اعتماد وإرسال الرد المقترح إلى هاتف العميل.' : 'Approved reply sent to customer.'
+        );
         setStepIndex(3);
         break;
+      }
       case 3:
         advanceSimulatedTime(60);
         escalateTicket(ticket.id, 'تصعيد تلقائي من مركز العرض بعد تقديم الوقت المحاكى (+60 دقيقة).');
+        setLastEvent(state.lang === 'ar' ? 'تم تقديم الوقت المحاكى (+60 د) وتصعيد التذكرة.' : 'Clock advanced +60m and escalated.');
         setStepIndex(4);
         break;
       case 4:
         linkTicketToIncident(ticket.id, 'inc-nkc-01');
+        setIncidentRevealed(true);
+        setLastEvent(state.lang === 'ar' ? 'تم ربط التذكرة بالحادثة INC-2026-081 وتوثيقها في Audit Log.' : 'Linked to INC-2026-081.');
         setStepIndex(5);
         break;
       case 5:
         updateTicketStatus(ticket.id, 'resolved', 'agent');
+        setLastEvent(state.lang === 'ar' ? 'تم حل التذكرة وإتاحة استبيان الرضا.' : 'Ticket resolved; CSAT unlocked.');
         setStepIndex(6);
         break;
       case 6:
         submitSurvey(ticket.id, 5, 'حل سريع ومتابعة واضحة خلال العرض التفاعلي.');
+        setLastEvent(state.lang === 'ar' ? 'تم إرسال تقييم 5/5 وتحديث مؤشرات CSAT.' : '5-star CSAT submitted.');
         setStepIndex(7);
         break;
       default:
@@ -395,15 +427,25 @@ export default function InteractiveDemoCenterPage() {
                   <Bot className="h-4 w-4" />
                   Flow AI Analysis
                 </p>
-                <div className="mt-2 space-y-1 text-xs">
-                  <p><strong>{state.lang === 'ar' ? 'القسم:' : 'Dept:'}</strong> {DEPT_LABELS[ai.departmentId][state.lang]}</p>
-                  <p><strong>{state.lang === 'ar' ? 'المشاعر:' : 'Sentiment:'}</strong> <SentimentBadge sentiment={ai.sentiment} lang={state.lang} /></p>
-                  <p><strong>{state.lang === 'ar' ? 'الثقة:' : 'Confidence:'}</strong> {ai.confidence}%</p>
-                </div>
-                {ai.repeatedComplaintDetected && (
-                  <p className="mt-2 flex items-center gap-1 text-[11px] font-bold text-rose-600 dark:text-rose-400">
-                    <AlertTriangle className="h-3.5 w-3.5" />
-                    {state.lang === 'ar' ? 'شكوى متكررة مرصودة' : 'Repeated complaint detected'}
+                {aiRevealed ? (
+                  <>
+                    <div className="mt-2 space-y-1 text-xs">
+                      <p><strong>{state.lang === 'ar' ? 'القسم:' : 'Dept:'}</strong> {DEPT_LABELS[ai.departmentId][state.lang]}</p>
+                      <p><strong>{state.lang === 'ar' ? 'المشاعر:' : 'Sentiment:'}</strong> <SentimentBadge sentiment={ai.sentiment} lang={state.lang} /></p>
+                      <p><strong>{state.lang === 'ar' ? 'مؤشر محاكاة:' : 'Simulated fit:'}</strong> {ai.confidence}%</p>
+                    </div>
+                    {ai.repeatedComplaintDetected && (
+                      <p className="mt-2 flex items-center gap-1 text-[11px] font-bold text-rose-600 dark:text-rose-400">
+                        <AlertTriangle className="h-3.5 w-3.5" />
+                        {state.lang === 'ar' ? 'شكوى متكررة مرصودة' : 'Repeated complaint detected'}
+                      </p>
+                    )}
+                  </>
+                ) : (
+                  <p className="mt-2 text-[11px] text-slate-500 dark:text-slate-400">
+                    {state.lang === 'ar'
+                      ? 'بانتظار تنفيذ الخطوة 2 لعرض نتيجة تحليل Flow AI.'
+                      : 'Pending Step 2 execution to reveal Flow AI results.'}
                   </p>
                 )}
               </div>
@@ -412,22 +454,27 @@ export default function InteractiveDemoCenterPage() {
                 <p className="mb-1 text-xs font-bold text-slate-900 dark:text-white">
                   {state.lang === 'ar' ? 'الوقت المحاكى والحادثة' : 'Simulated Clock & Incident'}
                 </p>
-                <p className="flex items-center gap-1 text-[11px] text-slate-600 dark:text-slate-300">
+                <p className="flex items-center gap-1 text-[11px] text-slate-600 dark:text-slate-300" dir="ltr">
                   <Clock className="h-3.5 w-3.5 text-[#06B6D4]" />
                   +{state.simulatedOffsetMinutes} min
                 </p>
                 <p className="mt-1.5 text-[11px] text-slate-600 dark:text-slate-300">
-                  {ticket.incidentId ? (
+                  {incidentRevealed ? (
                     <span className="inline-flex items-center gap-1 font-bold text-emerald-600 dark:text-emerald-400">
                       <CheckCircle2 className="h-3.5 w-3.5" />
-                      Linked: INC-2026-081
+                      {state.lang === 'ar' ? 'مرتبطة بالحادثة: INC-2026-081' : 'Linked: INC-2026-081'}
                     </span>
                   ) : (
-                    state.lang === 'ar' ? 'غير مرتبطة بحادثة بعد' : 'Not linked to incident yet'
+                    state.lang === 'ar' ? 'غير مرتبطة بحادثة بعد (الخطوة 5)' : 'Not linked yet (Step 5)'
                   )}
                 </p>
               </div>
             </div>
+            {lastEvent && (
+              <div className="mt-3 rounded-xl border border-emerald-200 bg-emerald-50/60 px-3 py-2 text-[11px] font-semibold text-emerald-800 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-200">
+                {lastEvent}
+              </div>
+            )}
 
             <div className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
               <div className="rounded-xl border border-slate-200 p-2.5 text-center dark:border-slate-800">

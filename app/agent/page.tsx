@@ -43,6 +43,7 @@ export default function AgentWorkspacePage() {
   const {
     state,
     addMessage,
+    logAiDecision,
     addInternalNote,
     updateTicketStatus,
     updateTicketPriority,
@@ -60,6 +61,7 @@ export default function AgentWorkspacePage() {
   const [reminderText, setReminderText] = useState('');
   const [aiRejected, setAiRejected] = useState<Record<string, boolean>>({});
   const [kbSearch, setKbSearch] = useState('');
+  const [actionNotice, setActionNotice] = useState<{ type: 'ok' | 'warn'; text: string } | null>(null);
 
   const filteredTickets = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -123,16 +125,56 @@ export default function AgentWorkspacePage() {
 
   const agents = state.staff.filter((s) => s.role === 'agent');
 
+  const assignedAgent = agents.find((a) => a.id === selectedTicket?.assignedAgentId);
+  const actingAgent = agents.find((a) => a.id === state.activeAgentId);
+
   const handleAcceptAiReply = () => {
     if (!selectedTicket || !aiAnalysis) return;
-    addMessage(selectedTicket.id, aiAnalysis.suggestedReply[state.lang], 'agent', { isAiAssisted: true });
+    const res = addMessage(selectedTicket.id, aiAnalysis.suggestedReply[state.lang], 'agent', {
+      isAiAssisted: true,
+    });
+    if (res.duplicate) {
+      setActionNotice({
+        type: 'warn',
+        text:
+          state.lang === 'ar'
+            ? 'تم إرسال هذا الرد المقترح مسبقاً — مُنع الإرسال المكرر.'
+            : state.lang === 'fr'
+              ? 'Cette réponse suggérée a déjà été envoyée — doublon bloqué.'
+              : 'This suggested reply was already sent — duplicate blocked.',
+      });
+      return;
+    }
+    logAiDecision(selectedTicket.id, 'AI_APPROVE', 'اعتماد وإرسال رد Flow AI المقترح.');
+    setActionNotice({
+      type: 'ok',
+      text:
+        state.lang === 'ar'
+          ? 'تم اعتماد رد Flow AI وإرساله داخل المحاكاة.'
+          : state.lang === 'fr'
+            ? 'Réponse Flow AI approuvée et envoyée (simulation).'
+            : 'Flow AI reply approved and sent (simulation).',
+    });
     setReplyText('');
   };
 
   const handleSendReply = (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedTicket || !replyText.trim()) return;
-    addMessage(selectedTicket.id, replyText.trim(), 'agent');
+    const res = addMessage(selectedTicket.id, replyText.trim(), 'agent');
+    if (res.duplicate) {
+      setActionNotice({
+        type: 'warn',
+        text:
+          state.lang === 'ar'
+            ? 'لا يمكن إرسال نفس الرد مرتين متتاليتين.'
+            : state.lang === 'fr'
+              ? 'Impossible d’envoyer deux fois le même message.'
+              : 'Cannot send the exact same reply twice in a row.',
+      });
+      return;
+    }
+    setActionNotice(null);
     setReplyText('');
   };
 
@@ -146,6 +188,20 @@ export default function AgentWorkspacePage() {
       }
     >
       {/* Mobile Panel Switcher */}
+      {actionNotice && (
+        <div
+          className={`mb-3 flex items-center justify-between gap-2 rounded-xl border px-3.5 py-2 text-xs font-semibold ${
+            actionNotice.type === 'warn'
+              ? 'border-amber-300 bg-amber-50 text-amber-800 dark:border-amber-500/40 dark:bg-amber-500/10 dark:text-amber-200'
+              : 'border-emerald-300 bg-emerald-50 text-emerald-800 dark:border-emerald-500/40 dark:bg-emerald-500/10 dark:text-emerald-200'
+          }`}
+        >
+          <span>{actionNotice.text}</span>
+          <button type="button" onClick={() => setActionNotice(null)} className="underline">
+            {t(COMMON_UI.actions.close, state.lang)}
+          </button>
+        </div>
+      )}
       <div className="mb-3 grid grid-cols-3 gap-1 rounded-xl border border-slate-200 bg-white p-1 lg:hidden dark:border-slate-800 dark:bg-slate-900">
         {(['inbox', 'chat', 'context'] as const).map((p) => (
           <button
@@ -285,6 +341,13 @@ export default function AgentWorkspacePage() {
                 <h2 className="mt-1.5 text-sm font-bold text-slate-900 dark:text-white">
                   {selectedTicket.subject}
                 </h2>
+                <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">
+                  {state.lang === 'ar' ? 'الموظف المسند إليه:' : state.lang === 'fr' ? 'Assigné à :' : 'Assigned to:'}{' '}
+                  <strong className="text-slate-700 dark:text-slate-200">{assignedAgent?.name ?? (state.lang === 'ar' ? 'غير مسند' : 'Unassigned')}</strong>
+                  {' · '}
+                  {state.lang === 'ar' ? 'منفذ الإجراء الحالي:' : state.lang === 'fr' ? 'Opérateur actif :' : 'Acting operator:'}{' '}
+                  <strong className="text-[#155DFB] dark:text-[#22D3EE]">{actingAgent?.name ?? '—'}</strong>
+                </p>
                 <div className="mt-2 flex flex-wrap gap-1.5">
                   <select
                     aria-label="Reassign agent"
@@ -529,7 +592,10 @@ export default function AgentWorkspacePage() {
                       </button>
                       <button
                         type="button"
-                        onClick={() => setReplyText(aiAnalysis.suggestedReply[state.lang])}
+                        onClick={() => {
+                          setReplyText(aiAnalysis.suggestedReply[state.lang]);
+                          logAiDecision(selectedTicket.id, 'AI_EDIT', 'نقل اقتراح Flow AI إلى صندوق الرد للتعديل.');
+                        }}
                         className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1.5 text-[11px] font-semibold dark:border-slate-600"
                       >
                         <Edit3 className="h-3 w-3" />
@@ -537,7 +603,10 @@ export default function AgentWorkspacePage() {
                       </button>
                       <button
                         type="button"
-                        onClick={() => setAiRejected((prev) => ({ ...prev, [selectedTicket.id]: true }))}
+                        onClick={() => {
+                          setAiRejected((prev) => ({ ...prev, [selectedTicket.id]: true }));
+                          logAiDecision(selectedTicket.id, 'AI_REJECT', 'رفض اقتراح Flow AI بواسطة الموظف.');
+                        }}
                         className="inline-flex items-center gap-1 rounded-lg border border-rose-200 px-2.5 py-1.5 text-[11px] font-semibold text-rose-600 dark:border-rose-500/40"
                       >
                         <X className="h-3 w-3" />

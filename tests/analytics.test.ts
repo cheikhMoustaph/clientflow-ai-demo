@@ -5,6 +5,7 @@ import {
   computeBySentiment,
   computeKpis,
   computeMonthlyTrends,
+  isTicketActive,
 } from '@/lib/analytics';
 import { createInitialSeedState } from '@/lib/seed-data';
 
@@ -22,5 +23,16 @@ describe('Analytics Reconciliation', () => {
     expect(deptSum).toBe(kpis.totalTickets);
     expect(sentSum).toBe(kpis.totalTickets);
     expect(computeMonthlyTrends(state.tickets, 'ar').length).toBe(6);
+  });
+
+  it('reconciles executive KPIs identically with active city map counts (P0 regression)', () => {
+    const state = createInitialSeedState();
+    const kpis = computeKpis(state.tickets, state);
+
+    expect(kpis.activeTickets).toBe(kpis.openTickets + kpis.escalatedTickets);
+    expect(kpis.activeTickets + kpis.resolvedTickets).toBe(kpis.totalTickets);
+
+    const activeByCity = state.tickets.filter(isTicketActive).length;
+    expect(activeByCity).toBe(kpis.activeTickets);
   });
 });

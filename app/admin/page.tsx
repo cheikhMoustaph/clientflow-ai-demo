@@ -214,10 +214,10 @@ export default function AdminDashboardPage() {
           {module === 'overview' && (
             <>
               <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                <KpiCard label={state.lang === 'ar' ? 'إجمالي التذاكر' : 'Total Tickets'} value={kpis.totalTickets} tone="blue" icon={<TicketIcon className="h-4 w-4" />} />
-                <KpiCard label={state.lang === 'ar' ? 'التذاكر المفتوحة' : 'Open Tickets'} value={kpis.openTickets} tone="cyan" icon={<MessageSquare className="h-4 w-4" />} />
-                <KpiCard label={state.lang === 'ar' ? 'تم حلها' : 'Resolved'} value={kpis.resolvedTickets} tone="emerald" icon={<CheckCircle2 className="h-4 w-4" />} />
-                <KpiCard label={state.lang === 'ar' ? 'مصعّدة' : 'Escalated'} value={kpis.escalatedTickets} tone="rose" icon={<ShieldAlert className="h-4 w-4" />} />
+                <KpiCard label={state.lang === 'ar' ? 'إجمالي التذاكر' : state.lang === 'fr' ? 'Total tickets' : 'Total Tickets'} value={kpis.totalTickets} tone="blue" icon={<TicketIcon className="h-4 w-4" />} />
+                <KpiCard label={state.lang === 'ar' ? 'التذاكر النشطة (الكل)' : state.lang === 'fr' ? 'Tickets actifs' : 'Active Tickets'} value={kpis.activeTickets} sublabel={`${kpis.openTickets} + ${kpis.escalatedTickets} ${state.lang === 'ar' ? 'مصعّدة' : 'esc.'}`} tone="cyan" icon={<MessageSquare className="h-4 w-4" />} />
+                <KpiCard label={state.lang === 'ar' ? 'تم حلها / مغلقة' : state.lang === 'fr' ? 'Résolus / fermés' : 'Resolved'} value={kpis.resolvedTickets} tone="emerald" icon={<CheckCircle2 className="h-4 w-4" />} />
+                <KpiCard label={state.lang === 'ar' ? 'مصعّدة' : state.lang === 'fr' ? 'Escaladés' : 'Escalated'} value={kpis.escalatedTickets} tone="rose" icon={<ShieldAlert className="h-4 w-4" />} />
                 <KpiCard label={state.lang === 'ar' ? 'متوسط أول استجابة' : 'Avg FRT'} value={`${kpis.avgFirstResponseMin}m`} tone="cyan" icon={<Clock className="h-4 w-4" />} />
                 <KpiCard label={state.lang === 'ar' ? 'متوسط الحل' : 'Avg Resolution'} value={`${kpis.avgResolutionHours}h`} tone="blue" icon={<Activity className="h-4 w-4" />} />
                 <KpiCard label={state.lang === 'ar' ? 'الالتزام بـ SLA' : 'SLA Compliance'} value={`${kpis.slaComplianceRate}%`} tone="emerald" icon={<ShieldCheck className="h-4 w-4" />} />
@@ -747,7 +747,13 @@ export default function AdminDashboardPage() {
                   <div key={log.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border p-2.5 text-xs dark:border-slate-800">
                     <div>
                       <span className="font-mono font-bold text-[#155DFB]">{log.action}</span> · <strong>{log.entityRef}</strong>
+                      <span className="ms-2 text-[10px] text-slate-400">({log.actorName})</span>
                       <p className="text-slate-500">{log.detail}</p>
+                      {(log.oldValue || log.newValue) && (
+                        <p className="mt-0.5 font-mono text-[10px] text-cyan-600 dark:text-[#22D3EE]" dir="ltr">
+                          {log.oldValue ?? '—'} → {log.newValue ?? '—'}
+                        </p>
+                      )}
                     </div>
                     <span className="text-[10px] text-slate-400">{formatDateTime(log.timestamp, state.lang)}</span>
                   </div>

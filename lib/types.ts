@@ -282,6 +282,8 @@ export interface AuditLogEntry {
   action: string;
   entityType: 'ticket' | 'sla' | 'automation' | 'kb' | 'incident' | 'settings' | 'demo';
   entityRef: string;
+  oldValue?: string;
+  newValue?: string;
   detail: string;
 }
 
