@@ -74,6 +74,100 @@ const BACKBONE_LINKS: [CityId, CityId][] = [
   ['kaedi', 'kiffa'],
 ];
 
+// Geometric regional fills (lon/lat polygons) evoking Mauritania's iconic wilaya silhouette
+const WILAYA_REGIONS: { id: string; fill: string; coords: [number, number][] }[] = [
+  {
+    id: 'tiris',
+    fill: '#13284D',
+    coords: [
+      [-12.0, 26.0], [-8.67, 26.0], [-8.67, 27.3], [-4.83, 25.0],
+      [-6.5, 23.6], [-13.0, 21.34], [-13.0, 22.8], [-12.0, 23.45],
+    ],
+  },
+  {
+    id: 'adrar',
+    fill: '#17325C',
+    coords: [
+      [-14.5, 21.34], [-13.0, 21.34], [-6.5, 23.6], [-6.1, 21.5],
+      [-9.8, 19.3], [-13.8, 19.3], [-14.5, 20.1],
+    ],
+  },
+  {
+    id: 'hodh-chargui',
+    fill: '#0F2242',
+    coords: [
+      [-6.1, 21.5], [-5.5, 16.5], [-5.35, 15.5], [-8.4, 15.5],
+      [-8.7, 17.6], [-7.6, 19.8],
+    ],
+  },
+  {
+    id: 'dakhlet',
+    fill: '#1B3A6B',
+    coords: [
+      [-17.06, 20.77], [-16.95, 21.34], [-15.9, 21.34], [-15.9, 20.1],
+      [-16.42, 19.85], [-16.65, 20.4], [-16.82, 20.8],
+    ],
+  },
+  {
+    id: 'inchiri',
+    fill: '#112547',
+    coords: [
+      [-15.9, 21.34], [-14.5, 21.34], [-14.5, 19.3], [-16.25, 19.0],
+      [-16.42, 19.85], [-15.9, 20.1],
+    ],
+  },
+  {
+    id: 'trarza',
+    fill: '#183666',
+    coords: [
+      [-16.25, 19.0], [-14.5, 19.3], [-13.9, 17.8], [-15.82, 16.48],
+      [-16.5, 16.05], [-16.38, 16.9], [-16.1, 17.65], [-16.02, 18.08],
+    ],
+  },
+  {
+    id: 'tagant',
+    fill: '#12294F',
+    coords: [
+      [-13.8, 19.3], [-9.8, 19.3], [-9.5, 17.4], [-12.3, 17.3], [-13.9, 17.8],
+    ],
+  },
+  {
+    id: 'brakna',
+    fill: '#142F59',
+    coords: [
+      [-13.9, 17.8], [-12.3, 17.3], [-12.9, 16.2], [-14.9, 16.65], [-15.82, 16.48],
+    ],
+  },
+  {
+    id: 'assaba',
+    fill: '#1A3B6E',
+    coords: [
+      [-12.3, 17.3], [-10.5, 17.4], [-10.5, 15.6], [-11.8, 15.1], [-12.9, 16.2],
+    ],
+  },
+  {
+    id: 'hodh-gharbi',
+    fill: '#102445',
+    coords: [
+      [-10.5, 17.4], [-8.7, 17.6], [-8.4, 15.5], [-10.5, 15.6],
+    ],
+  },
+  {
+    id: 'gorgol',
+    fill: '#163563',
+    coords: [
+      [-14.1, 16.55], [-12.9, 16.2], [-12.4, 15.4], [-13.5, 16.12],
+    ],
+  },
+  {
+    id: 'guidimaka',
+    fill: '#1C3F75',
+    coords: [
+      [-13.0, 15.65], [-12.4, 15.4], [-11.8, 15.1], [-12.2, 14.72], [-12.6, 15.1],
+    ],
+  },
+];
+
 const SVG_W = 460;
 const SVG_H = 440;
 const PAD = 34;
@@ -108,6 +202,20 @@ export function MauritaniaIncidentMap() {
       const [x, y] = project(pt);
       return `${idx === 0 ? 'M' : 'L'} ${x.toFixed(1)} ${y.toFixed(1)}`;
     }).join(' ') + ' Z';
+  }, []);
+
+  const wilayaPaths = useMemo(() => {
+    return WILAYA_REGIONS.map((reg) => ({
+      id: reg.id,
+      fill: reg.fill,
+      d:
+        reg.coords
+          .map((pt, idx) => {
+            const [x, y] = project(pt);
+            return `${idx === 0 ? 'M' : 'L'} ${x.toFixed(1)} ${y.toFixed(1)}`;
+          })
+          .join(' ') + ' Z',
+    }));
   }, []);
 
   const cityPixels = useMemo(() => {
@@ -208,23 +316,39 @@ export function MauritaniaIncidentMap() {
             <rect width={SVG_W} height={SVG_H} fill="url(#mr-grid)" />
             <rect width={SVG_W} height={SVG_H} fill="url(#mr-ocean)" />
 
-            {/* Accurate Mauritania GeoJSON Polygon */}
+            {/* Accurate Mauritania outer silhouette shadow + regional wilaya fills */}
             <path
               d={countryPath}
               fill="url(#mr-fill)"
               stroke="#38BDF8"
-              strokeWidth="1.75"
+              strokeWidth="2"
               strokeLinejoin="round"
               filter="url(#mr-glow)"
             />
 
-            {/* Subtle inner highlight edge */}
+            <g>
+              {wilayaPaths.map((w) => (
+                <path
+                  key={w.id}
+                  d={w.d}
+                  fill={w.fill}
+                  fillOpacity="0.88"
+                  stroke="#22D3EE"
+                  strokeOpacity="0.28"
+                  strokeWidth="0.9"
+                  strokeLinejoin="round"
+                  className="transition-opacity duration-200 hover:fill-opacity-100"
+                />
+              ))}
+            </g>
+
+            {/* Crisp outer border overlay */}
             <path
               d={countryPath}
               fill="none"
-              stroke="#2563EB"
-              strokeOpacity="0.35"
-              strokeWidth="4"
+              stroke="#38BDF8"
+              strokeOpacity="0.85"
+              strokeWidth="1.6"
               strokeLinejoin="round"
             />
 
