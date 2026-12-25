@@ -29,10 +29,10 @@ export function SiteHeader() {
   ];
 
   return (
-    <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/90 backdrop-blur-md dark:border-slate-800/80 dark:bg-[#0B1220]/90">
+    <header className="sticky top-0 z-40 border-b border-slate-800/80 bg-[#050816]/88 backdrop-blur-xl">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
         <Link href="/" className="shrink-0" aria-label="ClientFlow AI Home">
-          <ClientFlowLogo />
+          <ClientFlowLogo variant="dark" />
         </Link>
 
         <nav className="hidden items-center gap-1 lg:flex" aria-label="Primary">
@@ -42,10 +42,10 @@ export function SiteHeader() {
               <Link
                 key={link.href}
                 href={link.href}
-                className={`rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
+                className={`rounded-lg px-3 py-2 text-xs font-semibold transition-colors ${
                   active
-                    ? 'bg-blue-50 text-[#155DFB] dark:bg-blue-500/15 dark:text-cyan-300'
-                    : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white'
+                    ? 'bg-white/10 text-[#22D3EE]'
+                    : 'text-slate-300 hover:bg-white/5 hover:text-white'
                 }`}
               >
                 {link.label}
@@ -55,17 +55,17 @@ export function SiteHeader() {
         </nav>
 
         <div className="flex items-center gap-2">
-          <div className="hidden items-center rounded-lg border border-slate-200 bg-slate-50 p-0.5 sm:flex dark:border-slate-700 dark:bg-slate-900">
-            <Globe className="mx-1.5 h-3.5 w-3.5 text-slate-400" />
+          <div className="hidden items-center rounded-lg border border-slate-800 bg-[#0B1120] p-0.5 sm:flex">
+            <Globe className="mx-1.5 h-3.5 w-3.5 text-slate-500" />
             {langOptions.map((opt) => (
               <button
                 key={opt.code}
                 type="button"
                 onClick={() => setLang(opt.code)}
-                className={`rounded-md px-2 py-1 text-xs font-semibold transition-colors ${
+                className={`rounded-md px-2 py-1 text-[11px] font-bold transition-colors ${
                   state.lang === opt.code
-                    ? 'bg-white text-[#155DFB] shadow-sm dark:bg-slate-800 dark:text-cyan-300'
-                    : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-white'
+                    ? 'bg-[#2563EB] text-white'
+                    : 'text-slate-400 hover:text-white'
                 }`}
                 aria-label={`Switch language to ${opt.code}`}
               >
@@ -77,23 +77,23 @@ export function SiteHeader() {
           <button
             type="button"
             onClick={() => setTheme(state.theme === 'dark' ? 'light' : 'dark')}
-            className="flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
-            aria-label={state.theme === 'dark' ? t(COMMON_UI.actions.lightMode, state.lang) : t(COMMON_UI.actions.darkMode, state.lang)}
+            className="flex h-9 w-9 items-center justify-center rounded-lg border border-slate-800 bg-[#0B1120] text-slate-300 hover:border-slate-600 hover:text-white"
+            aria-label="Toggle theme"
           >
             {state.theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
           </button>
 
           <Link
             href="/demo"
-            className="hidden rounded-lg bg-[#155DFB] px-4 py-2 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-blue-700 sm:inline-flex"
+            className="hidden rounded-lg bg-[#2563EB] px-4 py-2 text-xs font-bold text-white transition-colors hover:bg-blue-500 sm:inline-flex"
           >
-            {t(COMMON_UI.ctaTryNow, state.lang)}
+            {state.lang === 'ar' ? 'جرّب النظام' : t(COMMON_UI.ctaTryNow, state.lang)}
           </Link>
 
           <button
             type="button"
             onClick={() => setMobileOpen((v) => !v)}
-            className="flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 text-slate-700 lg:hidden dark:border-slate-700 dark:text-slate-200"
+            className="flex h-9 w-9 items-center justify-center rounded-lg border border-slate-800 bg-[#0B1120] text-slate-200 lg:hidden"
             aria-label="Toggle menu"
           >
             {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
@@ -102,43 +102,41 @@ export function SiteHeader() {
       </div>
 
       {mobileOpen && (
-        <div className="border-t border-slate-200 bg-white px-4 pb-4 pt-2 lg:hidden dark:border-slate-800 dark:bg-[#0B1220]">
+        <div className="border-t border-slate-800 bg-[#050816] px-4 pb-5 pt-3 lg:hidden">
           <div className="flex flex-col gap-1">
             {links.map((link) => (
               <Link
                 key={link.href}
                 href={link.href}
                 onClick={() => setMobileOpen(false)}
-                className="rounded-lg px-3 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"
+                className="rounded-lg px-3 py-2.5 text-sm font-medium text-slate-200 hover:bg-white/5"
               >
                 {link.label}
               </Link>
             ))}
-            <div className="mt-2 grid grid-cols-2 gap-2 border-t border-slate-200 pt-3 dark:border-slate-800">
-              <Link href="/customer" onClick={() => setMobileOpen(false)} className="rounded-lg border border-slate-200 px-3 py-2 text-center text-xs font-semibold dark:border-slate-700">
+            <div className="mt-2 grid grid-cols-2 gap-2 border-t border-slate-800 pt-3">
+              <Link href="/customer" onClick={() => setMobileOpen(false)} className="rounded-lg border border-slate-800 bg-[#0B1120] px-3 py-2.5 text-center text-xs font-semibold text-slate-200">
                 {t(COMMON_UI.nav.customer, state.lang)}
               </Link>
-              <Link href="/agent" onClick={() => setMobileOpen(false)} className="rounded-lg border border-slate-200 px-3 py-2 text-center text-xs font-semibold dark:border-slate-700">
+              <Link href="/agent" onClick={() => setMobileOpen(false)} className="rounded-lg border border-slate-800 bg-[#0B1120] px-3 py-2.5 text-center text-xs font-semibold text-slate-200">
                 {t(COMMON_UI.nav.agent, state.lang)}
               </Link>
-              <Link href="/supervisor" onClick={() => setMobileOpen(false)} className="rounded-lg border border-slate-200 px-3 py-2 text-center text-xs font-semibold dark:border-slate-700">
+              <Link href="/supervisor" onClick={() => setMobileOpen(false)} className="rounded-lg border border-slate-800 bg-[#0B1120] px-3 py-2.5 text-center text-xs font-semibold text-slate-200">
                 {t(COMMON_UI.nav.supervisor, state.lang)}
               </Link>
-              <Link href="/admin" onClick={() => setMobileOpen(false)} className="rounded-lg border border-slate-200 px-3 py-2 text-center text-xs font-semibold dark:border-slate-700">
+              <Link href="/admin" onClick={() => setMobileOpen(false)} className="rounded-lg border border-slate-800 bg-[#0B1120] px-3 py-2.5 text-center text-xs font-semibold text-slate-200">
                 {t(COMMON_UI.nav.admin, state.lang)}
               </Link>
             </div>
-            <div className="mt-2 flex items-center justify-between gap-2">
-              <div className="flex items-center rounded-lg border border-slate-200 p-0.5 dark:border-slate-700">
+            <div className="mt-3 flex items-center justify-between gap-2">
+              <div className="flex items-center rounded-lg border border-slate-800 bg-[#0B1120] p-0.5">
                 {langOptions.map((opt) => (
                   <button
                     key={opt.code}
                     type="button"
                     onClick={() => setLang(opt.code)}
-                    className={`rounded-md px-3 py-1.5 text-xs font-semibold ${
-                      state.lang === opt.code
-                        ? 'bg-[#155DFB] text-white'
-                        : 'text-slate-600 dark:text-slate-300'
+                    className={`rounded-md px-3 py-1.5 text-xs font-bold ${
+                      state.lang === opt.code ? 'bg-[#2563EB] text-white' : 'text-slate-400'
                     }`}
                   >
                     {opt.label}
@@ -148,7 +146,7 @@ export function SiteHeader() {
               <Link
                 href="/demo"
                 onClick={() => setMobileOpen(false)}
-                className="flex-1 rounded-lg bg-[#155DFB] px-4 py-2 text-center text-sm font-semibold text-white"
+                className="flex-1 rounded-lg bg-[#2563EB] px-4 py-2.5 text-center text-xs font-bold text-white"
               >
                 {t(COMMON_UI.ctaTryNow, state.lang)}
               </Link>

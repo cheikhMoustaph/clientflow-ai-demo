@@ -4,19 +4,21 @@ interface ClientFlowLogoProps {
   variant?: 'light' | 'dark' | 'auto';
   showTagline?: boolean;
   compact?: boolean;
+  animated?: boolean;
 }
 
 export function ClientFlowLogo({
   variant = 'auto',
   showTagline = false,
   compact = false,
+  animated = true,
 }: ClientFlowLogoProps) {
   const textColor =
     variant === 'dark'
-      ? 'text-white'
+      ? 'text-[#F8FAFC]'
       : variant === 'light'
-        ? 'text-[#0B1220]'
-        : 'text-[#0B1220] dark:text-white';
+        ? 'text-[#050816]'
+        : 'text-[#050816] dark:text-[#F8FAFC]';
 
   const subColor =
     variant === 'dark'
@@ -25,58 +27,93 @@ export function ClientFlowLogo({
         ? 'text-slate-500'
         : 'text-slate-500 dark:text-slate-400';
 
+  const size = compact ? 30 : 34;
+
   return (
     <span className="inline-flex items-center gap-2.5 select-none" dir="ltr">
       <svg
-        width={compact ? 32 : 36}
-        height={compact ? 32 : 36}
+        width={size}
+        height={size}
         viewBox="0 0 64 64"
         fill="none"
         className="shrink-0"
         aria-hidden="true"
       >
         <defs>
-          <linearGradient id="cf-logo-g" x1="8" y1="6" x2="56" y2="58" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#155DFB" />
-            <stop offset="100%" stopColor="#06B6D4" />
+          <linearGradient id="cf2-logo-grad" x1="10" y1="12" x2="54" y2="52" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stopColor="#2563EB" />
+            <stop offset="52%" stopColor="#22D3EE" />
+            <stop offset="100%" stopColor="#8B5CF6" />
           </linearGradient>
         </defs>
-        <rect x="2" y="2" width="60" height="60" rx="16" fill="#0B1220" />
         <rect
-          x="2.75"
-          y="2.75"
-          width="58.5"
-          height="58.5"
-          rx="15.25"
-          stroke="url(#cf-logo-g)"
-          strokeOpacity="0.45"
-          strokeWidth="1.5"
+          x="2"
+          y="2"
+          width="60"
+          height="60"
+          rx="16"
+          fill="#050816"
+          stroke="#1E293B"
+          strokeWidth="1.75"
         />
         <path
-          d="M40.5 20.5C38 18.2 34.7 17 31.2 17C22.8 17 16 23.7 16 32C16 40.3 22.8 47 31.2 47C34.7 47 38 45.8 40.5 43.5"
-          stroke="url(#cf-logo-g)"
-          strokeWidth="5.5"
+          d="M16 24C16 19.58 19.58 16 24 16H36C40.42 16 44 19.58 44 24V26"
+          stroke="url(#cf2-logo-grad)"
+          strokeWidth="3.8"
           strokeLinecap="round"
         />
         <path
-          d="M29 32H46M46 32L40.5 26.5M46 32L40.5 37.5"
-          stroke="#10B981"
-          strokeWidth="4.5"
+          d="M48 40C48 44.42 44.42 48 40 48H28C23.58 48 20 44.42 20 40V38"
+          stroke="#22D3EE"
+          strokeWidth="3.8"
           strokeLinecap="round"
-          strokeLinejoin="round"
+          strokeOpacity="0.92"
         />
-        <circle cx="48" cy="18" r="3.5" fill="#06B6D4" />
+        <path
+          d="M22 32H42"
+          stroke="#F8FAFC"
+          strokeWidth="2.2"
+          strokeLinecap="round"
+          strokeOpacity="0.26"
+        />
+        {animated && (
+          <>
+            <circle r="2.2" fill="#22D3EE">
+              <animateMotion
+                dur="3s"
+                repeatCount="indefinite"
+                path="M16 24C16 19.58 19.58 16 24 16H36C40.42 16 44 19.58 44 24V26"
+              />
+            </circle>
+            <circle r="2" fill="#10B981">
+              <animateMotion
+                dur="3s"
+                repeatCount="indefinite"
+                path="M48 40C48 44.42 44.42 48 40 48H28C23.58 48 20 44.42 20 40V38"
+              />
+            </circle>
+          </>
+        )}
+        <circle cx="20" cy="32" r="3.8" fill="#2563EB" />
+        <circle cx="32" cy="32" r="4.8" fill="#F8FAFC" />
+        <circle cx="32" cy="32" r="2.1" fill="#050816" />
+        <circle cx="44" cy="32" r="3.8" fill="#10B981" />
       </svg>
+
       <span className="flex flex-col leading-none">
-        <span className={`inline-flex items-center gap-1.5 font-extrabold tracking-tight ${compact ? 'text-base' : 'text-lg'} ${textColor}`}>
+        <span
+          className={`inline-flex items-center gap-1.5 font-extrabold tracking-tight ${
+            compact ? 'text-[15px]' : 'text-[17px]'
+          } ${textColor}`}
+        >
           <span>ClientFlow</span>
-          <span className="rounded-md bg-[#155DFB]/12 px-1.5 py-0.5 text-[10px] font-bold text-[#155DFB] dark:bg-[#06B6D4]/20 dark:text-[#22D3EE]">
+          <span className="rounded-md border border-cyan-400/30 bg-cyan-400/10 px-1.5 py-0.5 text-[10px] font-bold text-[#22D3EE]">
             AI
           </span>
         </span>
         {showTagline && (
-          <span className={`mt-1 text-[9px] font-semibold uppercase tracking-[0.14em] ${subColor}`}>
-            Enterprise Customer Ops
+          <span className={`mt-1 text-[9px] font-semibold uppercase tracking-[0.16em] ${subColor}`}>
+            Customer Operations
           </span>
         )}
       </span>

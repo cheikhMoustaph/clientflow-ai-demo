@@ -1191,9 +1191,9 @@ export function createInitialSeedState(): ClientFlowState {
   ];
 
   return {
-    version: 1,
+    version: 2,
     lang: 'ar',
-    theme: 'light',
+    theme: 'dark',
     activeRole: 'agent',
     activeCustomerId: 'cust-0001',
     activeAgentId: 'agt-01',
