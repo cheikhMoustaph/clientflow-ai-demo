@@ -1,36 +1,79 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# ClientFlow AI
 
-## Getting Started
+An interactive demo of a customer operations platform for a telecom company. It follows one complaint from the customer's phone to triage, agent reply, escalation, resolution and the executive dashboard.
 
-First, run the development server:
+**[Open the live demo](https://clientflow-ai-demo.vercel.app)** or go straight to the [guided tour](https://clientflow-ai-demo.vercel.app/demo), which takes about 90 seconds.
 
-```bash
+> [!NOTE]
+> This is a portfolio demo. NOVA TELECOM, its customers, tickets and incidents are fictional. Flow AI is a rule-based simulation that runs in your browser: it calls no AI model, and no message is ever sent.
+
+![Admin console with ticket totals, SLA compliance, satisfaction score and charts](docs/images/admin-overview.png)
+
+## Try it by role
+
+| Role | Page | What you can do |
+| :-- | :-- | :-- |
+| Customer | [`/customer`](https://clientflow-ai-demo.vercel.app/customer) | Open a ticket, follow the conversation, rate the result |
+| Agent | [`/agent`](https://clientflow-ai-demo.vercel.app/agent) | Review the suggested reply, then approve, edit or reject it |
+| Supervisor | [`/supervisor`](https://clientflow-ai-demo.vercel.app/supervisor) | Balance workload and handle escalations |
+| Executive | [`/admin`](https://clientflow-ai-demo.vercel.app/admin) | Read KPIs, the incident map, SLA policies and the audit log |
+
+All four views share the same data, so an action in one appears in the others.
+
+## What it demonstrates
+
+**A person approves every reply.** Flow AI suggests a category, priority, department, sentiment and answer. The agent makes the decision, and the audit log records it.
+
+![Agent workspace with a ticket, its SLA timer and a suggested reply waiting for approval](docs/images/agent-workspace.png)
+
+**SLA deadlines you can test.** Each priority has its own response and resolution targets. The clock controls move time forward by 30 minutes or 2 hours, so you can watch a ticket approach its deadline and escalate.
+
+**Related complaints become one incident.** Outage tickets are grouped by city on a map of Mauritania.
+
+![Map of Mauritania with incidents by city and the tickets grouped in Nouakchott](docs/images/operations-map.png)
+
+**Arabic first.** The interface switches between Arabic (right to left), French and English without losing your place. Sample tickets are written in Arabic.
+
+## Run it locally
+
+You need Node.js 20.9 or newer.
+
+```sh
+git clone https://github.com/cheikhMoustaph/clientflow-ai-demo.git
+cd clientflow-ai-demo
+npm ci
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open <http://localhost:3000>. There are no environment variables, accounts or API keys to set up.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| Command | Purpose |
+| :-- | :-- |
+| `npm test` | Run 11 tests for triage, SLA, analytics and seed data |
+| `npm run typecheck` | Check types |
+| `npm run lint` | Run ESLint |
+| `npm run build` | Create a production build |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## How it works
 
-## Learn More
+The app uses Next.js 16, React 19, TypeScript and Tailwind CSS 4, with Recharts for charts.
 
-To learn more about Next.js, take a look at the following resources:
+| File | Responsibility |
+| :-- | :-- |
+| [`lib/flow-ai.ts`](lib/flow-ai.ts) | Keyword-based triage in Arabic, French and English |
+| [`lib/sla.ts`](lib/sla.ts) | SLA policies and deadline calculation |
+| [`lib/analytics.ts`](lib/analytics.ts) | KPIs calculated from the tickets |
+| [`lib/seed-data.ts`](lib/seed-data.ts) | 1,000 fictional customers and 1,500 tickets |
+| [`lib/store.tsx`](lib/store.tsx) | Shared state, saved in your browser |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Limits
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- Changes stay in your browser. There is no server database, and **Reset Demo** restores the original data.
+- Roles are open to everyone, with no sign-in or server-side permissions.
+- A production version would need a backend, authentication, real messaging channels and a tested AI model.
 
-## Deploy on Vercel
+## Credits and use
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Wilaya boundaries come from [geoBoundaries](https://www.geoboundaries.org). No open-source license is included, so please ask before reusing the code.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Built by [Cheikh Moustaph](https://cheikhmoustaph.com).
